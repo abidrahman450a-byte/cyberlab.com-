@@ -1,0 +1,6 @@
+{
+  "name": "Gaashaan Cyber Range",
+  "description": "Interactive cybersecurity simulation platform for practicing network reconnaissance, web exploitation, SIEM threat hunting, email forensics, cryptography, and full incident response.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
