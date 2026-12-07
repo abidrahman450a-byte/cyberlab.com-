@@ -120,7 +120,7 @@ export const platformService = {
     const nextCompletedLabs: LabId[] = [...state.completedLabs];
 
     for (const mod of LAB_MODULES) {
-      if (mod.id === 'overview' || mod.id === 'home') continue;
+      if (mod.id === 'overview' || mod.id === 'home' || mod.id === 'paths') continue;
       const prefix = LAB_PREFIXES[mod.id];
       const doneCount = nextObjectives.filter((id) => id.startsWith(prefix)).length;
       if (doneCount >= mod.objectivesCount && !nextCompletedLabs.includes(mod.id)) {

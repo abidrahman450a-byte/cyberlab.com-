@@ -73,7 +73,7 @@ export const CyberSecureNav: React.FC<CyberSecureNavProps> = ({
         ref={navRef}
         className="sticky top-0 z-40 border-b border-[#00f0ff]/15 bg-[#0a0e17]/90 backdrop-blur-xl"
       >
-        <div className="mx-auto flex w-full max-w-[1880px] items-center justify-between gap-8 px-8 xl:px-14 py-4">
+        <div className="flex w-full items-center justify-between gap-8 px-6 lg:px-12 py-4">
           {/* Brand Logo */}
           <button
             type="button"
@@ -118,13 +118,20 @@ export const CyberSecureNav: React.FC<CyberSecureNavProps> = ({
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
               {openDropdown === 'learning' && (
-                <div className="absolute left-0 mt-3 w-64 rounded-xl border border-[#00f0ff]/25 bg-[#0f1626]/95 p-2 shadow-2xl backdrop-blur-xl">
+                <div className="absolute left-0 mt-3 w-68 rounded-xl border border-[#00f0ff]/25 bg-[#0f1626]/95 p-2 shadow-2xl backdrop-blur-xl">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectLab('paths')}
+                    className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#00f0ff] hover:bg-[#00f0ff]/15 transition-colors"
+                  >
+                    {lang === 'so' ? 'Jidadka Barashada (Roadmaps)' : 'Learning Paths & Roadmaps'}
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleSelectLab('overview')}
                     className="w-full rounded-lg px-3 py-2 text-left text-sm text-slate-200 hover:bg-[#00f0ff]/15 hover:text-[#00f0ff] transition-colors"
                   >
-                    {lang === 'so' ? 'Dhammaan Waddooyinka' : 'All Learning Paths'}
+                    {lang === 'so' ? 'Dhammaan 6-da Qol' : 'All 6 Practice Rooms'}
                   </button>
                   <button
                     type="button"
@@ -193,9 +200,21 @@ export const CyberSecureNav: React.FC<CyberSecureNavProps> = ({
 
             <button
               type="button"
+              onClick={() => handleSelectLab('paths')}
+              className={`transition-colors whitespace-nowrap shrink-0 hover:text-[#00f0ff] ${
+                activeLab === 'paths' ? 'text-[#00f0ff]' : 'text-slate-300'
+              }`}
+            >
+              {lang === 'so' ? 'Jidadka Barashada' : 'Learning Paths'}
+            </button>
+
+            <button
+              type="button"
               onClick={() => handleSelectLab('overview')}
               className={`transition-colors whitespace-nowrap shrink-0 hover:text-[#00f0ff] ${
-                activeLab !== 'home' ? 'text-[#00f0ff]' : 'text-slate-300'
+                activeLab !== 'home' && activeLab !== 'paths'
+                  ? 'text-[#00f0ff]'
+                  : 'text-slate-300'
               }`}
             >
               {lang === 'so' ? 'Lab-yada' : 'Labs'}

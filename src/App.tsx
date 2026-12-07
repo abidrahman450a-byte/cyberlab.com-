@@ -4,6 +4,7 @@ import { CapstoneMission } from './components/CapstoneMission';
 import { CryptoLab } from './components/CryptoLab';
 import { CyberSecureHome } from './components/CyberSecureHome';
 import { CyberSecureNav } from './components/CyberSecureNav';
+import { LearningPathsSection } from './components/LearningPathsSection';
 import { NetworkTerminalLab } from './components/NetworkTerminalLab';
 import { OverviewStage } from './components/OverviewStage';
 import { PhishingForensicsLab } from './components/PhishingForensicsLab';
@@ -111,7 +112,18 @@ export function App() {
       {/* Interactive Rooms & Curriculum Switcher Toolbar */}
       {activeLab !== 'home' && (
         <div className="border-b border-[#00f0ff]/15 bg-[#070b13]">
-          <div className="mx-auto flex w-full max-w-[1880px] flex-wrap items-center gap-2 px-8 xl:px-14 py-3.5">
+          <div className="flex w-full flex-wrap items-center gap-2 px-6 lg:px-12 py-3.5">
+            <button
+              type="button"
+              onClick={() => navigateLab('paths')}
+              className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                activeLab === 'paths'
+                  ? 'bg-[#00f0ff]/15 text-[#00f0ff] border border-[#00f0ff]/45'
+                  : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
+              }`}
+            >
+              {lang === 'so' ? 'Jidadka Barashada' : 'Learning Paths'}
+            </button>
             <button
               type="button"
               onClick={() => navigateLab('overview')}
@@ -174,6 +186,14 @@ export function App() {
             progress={progress}
             onNavigateLab={navigateLab}
             onOpenAuthModal={() => setAuthModalOpen(true)}
+          />
+        )}
+
+        {activeLab === 'paths' && (
+          <LearningPathsSection
+            lang={lang}
+            progress={progress}
+            onSelectLab={navigateLab}
           />
         )}
 
@@ -331,7 +351,7 @@ export function App() {
       </main>
 
       <footer className="border-t border-[#00f0ff]/15 bg-[#070b13] py-6">
-        <div className="mx-auto flex w-full max-w-[1880px] items-center justify-between gap-4 px-8 xl:px-14 text-sm text-slate-400">
+        <div className="flex w-full items-center justify-between gap-4 px-6 lg:px-12 text-sm text-slate-400">
           <span>Gaashaan Cyber Range · Learn • Protect • Defend</span>
           <span className="font-mono tabular-nums text-[#00f0ff]">
             {progress.submittedFlags.length} / 6 Flags · {progress.score} XP

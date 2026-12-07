@@ -12,7 +12,7 @@ interface OverviewStageProps {
   onSelectLab: (lab: LabId) => void;
 }
 
-const LAB_OBJECTIVE_PREFIX: Record<Exclude<LabId, 'overview' | 'home'>, string> = {
+const LAB_OBJECTIVE_PREFIX: Record<RoomId, string> = {
   network: 'net-',
   webapp: 'web-',
   siem: 'siem-',
@@ -36,7 +36,7 @@ export const OverviewStage: React.FC<OverviewStageProps> = ({
   );
 
   return (
-    <div className="mx-auto w-full max-w-[1880px] px-8 xl:px-14 py-12 space-y-14">
+    <div className="w-full px-6 lg:px-12 py-12 space-y-14">
       {/* Hero Split */}
       <section className="grid grid-cols-12 gap-10 items-stretch">
         <div className="col-span-6 cyber-panel flex flex-col justify-between rounded-2xl p-9">
@@ -60,6 +60,15 @@ export const OverviewStage: React.FC<OverviewStageProps> = ({
             >
               <span>{t(UI_COPY.overview.launchFirst, lang)}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectLab('paths')}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#00f0ff]/40 bg-[#0f1626] px-6 py-3 text-[15px] font-semibold text-[#00f0ff] transition-colors hover:border-[#00f0ff] hover:text-white whitespace-nowrap shrink-0"
+            >
+              <span>
+                {lang === 'so' ? 'Jidadka Barashada' : 'Learning Paths'}
+              </span>
             </button>
             <button
               type="button"
@@ -161,7 +170,7 @@ export const OverviewStage: React.FC<OverviewStageProps> = ({
 
         <div className="grid grid-cols-3 gap-7">
           {LAB_MODULES.map((mod) => {
-            const prefix = LAB_OBJECTIVE_PREFIX[mod.id as Exclude<LabId, 'overview' | 'home'>];
+            const prefix = LAB_OBJECTIVE_PREFIX[mod.id as RoomId];
             const doneInLab = progress.completedObjectives.filter((o) =>
               o.startsWith(prefix)
             ).length;

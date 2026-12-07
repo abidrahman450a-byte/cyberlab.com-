@@ -9,7 +9,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { LAB_FLAG_CONFIGS } from '../data/simulationData';
-import { LabId, Language } from '../types/cyber';
+import { Language, RoomId } from '../types/cyber';
 import { FlagSubmissionCard } from './FlagSubmissionCard';
 
 interface CapstoneMissionProps {
@@ -19,8 +19,8 @@ interface CapstoneMissionProps {
   hintUnlocked: boolean;
   compactLayout?: boolean;
   onCompleteObjective: (id: string) => void;
-  onSubmitFlag: (labId: Exclude<LabId, 'home' | 'overview'>, xpReward: number) => void;
-  onUnlockHint: (labId: Exclude<LabId, 'home' | 'overview'>, hintCost: number) => void;
+  onSubmitFlag: (labId: RoomId, xpReward: number) => void;
+  onUnlockHint: (labId: RoomId, hintCost: number) => void;
 }
 
 const BOSS_FLAG = LAB_FLAG_CONFIGS.capstone.flag;

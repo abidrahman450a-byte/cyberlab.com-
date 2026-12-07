@@ -39,7 +39,7 @@ export const UserStatsBar: React.FC<UserStatsBarProps> = ({
 
   return (
     <div className="border-b border-[#00f0ff]/15 bg-[#0c1220]/90 backdrop-blur-md">
-      <div className="mx-auto flex w-full max-w-[1880px] items-center justify-between gap-6 px-8 xl:px-14 py-3">
+      <div className="flex w-full items-center justify-between gap-6 px-6 lg:px-12 py-3">
         {/* User Rank, XP, Solved Labs, Streak */}
         <div className="flex items-center gap-x-7 text-[15px]">
           {/* Rank */}

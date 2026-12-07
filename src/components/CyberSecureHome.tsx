@@ -4,9 +4,11 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
+  Clock,
   ExternalLink,
   FlaskConical,
   Lock,
+  Map,
   Radar,
   RefreshCw,
   Shield,
@@ -16,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { LabId, Language, ProgressState } from '../types/cyber';
+import { LEARNING_PATHS } from '../data/learningPaths';
 import { LearningPathsAndLeaderboard } from './LearningPathsAndLeaderboard';
 
 interface CyberSecureHomeProps {
@@ -139,62 +142,32 @@ export const CyberSecureHome: React.FC<CyberSecureHomeProps> = ({
     return Math.min(100, Math.round(((objDone + flagsDone) / total) * 100));
   };
 
-  const featuredPaths: {
-    id: string;
-    title: string;
-    level: string;
-    desc: string;
-    pct: number;
-    accent: string;
-    targetLab: LabId;
-    icon: React.ReactNode;
-  }[] = [
-    {
-      id: 'pre-security',
-      title: lang === 'so' ? 'Bilowga Amniga (Pre-Security)' : 'Pre-Security',
-      level: lang === 'so' ? 'Heerka Bilowga · 2 Rooms' : 'Beginner · 2 Rooms',
-      desc:
-        lang === 'so'
-          ? 'Baro aasaaska shabakadda IP/TCP, terminal-ka Linux, Nmap, iyo sirta Cryptography.'
-          : 'Master networking fundamentals, Linux CLI, Nmap port discovery, and cryptography encoding.',
-      pct: calcPathPct(['network', 'crypto'], ['net-', 'crypto-']),
-      accent: 'from-[#00f0ff] to-cyan-400',
-      targetLab: 'network',
-      icon: <Terminal className="h-5 w-5 text-[#00f0ff]" aria-hidden="true" />,
-    },
-    {
-      id: 'jr-pentester',
-      title:
-        lang === 'so'
-          ? 'Imtixaanka Jabsiga (Jr Penetration Tester)'
-          : 'Junior Penetration Tester',
-      level: lang === 'so' ? 'Heerka Dhexe · Red Team' : 'Intermediate · Red Team',
-      desc:
-        lang === 'so'
-          ? 'Ku tababaro SQL Injection, XSS, Path Traversal, iyo weerarka mashiinka Boss-ka.'
-          : 'Exploit SQL Injection, Reflected XSS, path traversal, and complete the Boss attack chain.',
-      pct: calcPathPct(['webapp', 'capstone'], ['web-', 'cap-']),
-      accent: 'from-[#ff2a5f] to-amber-400',
-      targetLab: 'webapp',
-      icon: <ShieldAlert className="h-5 w-5 text-[#ff2a5f]" aria-hidden="true" />,
-    },
-    {
-      id: 'soc-level-1',
-      title:
-        lang === 'so'
-          ? 'Falanqeeyaha SOC (SOC Level 1 Analyst)'
-          : 'SOC Level 1 Analyst',
-      level: lang === 'so' ? 'Heerka Dhexe · Blue Team' : 'Intermediate · Blue Team',
-      desc:
-        lang === 'so'
-          ? 'La soco SIEM logs, baar Packet Hex, xir Firewall ACLs, oo baar iimeelaha Phishing-ka.'
-          : 'Investigate streaming SIEM alerts, inspect packet hex, block attacker IPs, and triage phishing.',
-      pct: calcPathPct(['siem', 'phishing'], ['siem-', 'mail-']),
-      accent: 'from-[#00ff66] to-emerald-400',
-      targetLab: 'siem',
-      icon: <ShieldCheck className="h-5 w-5 text-[#00ff66]" aria-hidden="true" />,
-    },
-  ];
+  const pathIcons: Record<string, React.ReactNode> = {
+    'pre-security': <Terminal className="h-5 w-5 text-[#00f0ff]" aria-hidden="true" />,
+    'junior-pentester': <ShieldAlert className="h-5 w-5 text-[#ff2a5f]" aria-hidden="true" />,
+    'soc-level-1': <ShieldCheck className="h-5 w-5 text-[#00ff66]" aria-hidden="true" />,
+  };
+
+  const pathGradients: Record<string, string> = {
+    'pre-security': 'from-[#00f0ff] to-cyan-400',
+    'junior-pentester': 'from-[#ff2a5f] to-amber-400',
+    'soc-level-1': 'from-[#00ff66] to-emerald-400',
+  };
+
+  const featuredPaths = LEARNING_PATHS.map((track) => ({
+    id: track.id,
+    title: track.title[lang],
+    level: track.difficulty[lang],
+    estimatedTime: track.estimatedTotalTime[lang],
+    stepCount: track.roadmap.length,
+    desc: track.roleOutcome[lang],
+    pct: calcPathPct(track.roomIds, track.objectivePrefixes),
+    accent: pathGradients[track.id] || 'from-[#00f0ff] to-cyan-400',
+    targetLab: track.roadmap[0]?.targetRoomId || 'network',
+    icon: pathIcons[track.id] || (
+      <Map className="h-5 w-5 text-[#00f0ff]" aria-hidden="true" />
+    ),
+  }));
 
   const howItWorksSteps = [
     {
@@ -251,7 +224,7 @@ export const CyberSecureHome: React.FC<CyberSecureHomeProps> = ({
         className="pointer-events-none absolute top-40 right-0 h-[440px] w-[440px] rounded-full bg-[#00ff66]/8 blur-[150px]"
       />
 
-      <div className="relative mx-auto w-full max-w-[1880px] px-8 xl:px-14 py-14 space-y-24">
+      <div className="relative w-full px-6 lg:px-12 py-14 space-y-24">
         {/* 1. Hero Section */}
         <section className="grid grid-cols-12 gap-12 items-center">
           <div className="col-span-6 space-y-7">
@@ -402,17 +375,28 @@ export const CyberSecureHome: React.FC<CyberSecureHomeProps> = ({
               </p>
               <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
                 {lang === 'so'
-                  ? 'Waddooyinka Waxbarashada ee Ugu Caansan'
-                  : 'Featured Learning Paths'}
+                  ? 'Jidadka Barashada (Learning Paths)'
+                  : 'Learning Paths & Roadmaps'}
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigateLab('overview')}
-              className="text-sm font-semibold text-[#00f0ff] hover:underline whitespace-nowrap shrink-0"
-            >
-              {lang === 'so' ? 'Eeg Dhammaan 6-da Qol →' : 'View All 6 Rooms →'}
-            </button>
+            <div className="flex items-center gap-5 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigateLab('paths')}
+                className="text-sm font-semibold text-[#00ff66] hover:underline whitespace-nowrap shrink-0"
+              >
+                {lang === 'so'
+                  ? 'Eeg Khariidadaha Buuxa →'
+                  : 'Explore Full Roadmaps →'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigateLab('overview')}
+                className="text-sm font-semibold text-[#00f0ff] hover:underline whitespace-nowrap shrink-0"
+              >
+                {lang === 'so' ? 'Eeg Dhammaan 6-da Qol →' : 'View All 6 Rooms →'}
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-8">
@@ -431,6 +415,16 @@ export const CyberSecureHome: React.FC<CyberSecureHomeProps> = ({
                     </span>
                   </div>
                   <h3 className="text-xl font-bold text-white">{path.title}</h3>
+                  <div className="flex items-center gap-4 text-xs font-mono text-slate-400">
+                    <span className="inline-flex items-center gap-1.5 text-[#00f0ff]">
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      {path.estimatedTime}
+                    </span>
+                    <span>
+                      {path.stepCount}{' '}
+                      {lang === 'so' ? 'Tallaabooyin' : 'Roadmap Steps'}
+                    </span>
+                  </div>
                   <p className="text-sm text-slate-300 leading-relaxed">
                     {path.desc}
                   </p>
@@ -451,14 +445,23 @@ export const CyberSecureHome: React.FC<CyberSecureHomeProps> = ({
                       style={{ width: `${Math.max(4, path.pct)}%` }}
                     />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onNavigateLab(path.targetLab)}
-                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#00f0ff]/35 bg-[#070b13] px-4 py-2.5 text-sm font-semibold text-white hover:border-[#00f0ff] hover:text-[#00f0ff] transition-colors"
-                  >
-                    <span>{lang === 'so' ? 'Fur Waddadan' : 'Open Path'}</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => onNavigateLab('paths')}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-[#070b13] px-3 py-2.5 text-sm font-semibold text-slate-200 hover:border-[#00f0ff] hover:text-white transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <span>{lang === 'so' ? 'Khariidadda' : 'Roadmap'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigateLab(path.targetLab)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#00f0ff]/35 bg-[#00f0ff]/10 px-3 py-2.5 text-sm font-semibold text-[#00f0ff] hover:border-[#00f0ff] hover:bg-[#00f0ff]/20 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <span>{lang === 'so' ? 'Bilow' : 'Start Track'}</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}

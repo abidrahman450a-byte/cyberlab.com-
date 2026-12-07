@@ -14,10 +14,10 @@ export const LessonVisualDiagram: React.FC<LessonVisualDiagramProps> = ({
 }) => {
   const isLight = theme === 'light';
   const wrapClass = isLight
-    ? 'rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-4'
+    ? 'rounded-lg border border-[#e2e8f0] bg-[#ffffff] p-5'
     : 'rounded-xl border border-[#00f0ff]/20 bg-[#070b13] p-3';
   const captionClass = isLight
-    ? 'mb-2.5 text-xs font-mono font-semibold text-[#475569]'
+    ? 'mb-3 text-xs font-mono font-semibold text-[#1e293b]'
     : 'mb-2 text-xs font-mono text-[#00f0ff]';
 
   if (type === 'network') {

@@ -2,16 +2,16 @@ import React, { useState } from 'react';
 import { CheckCircle2, Flag, HelpCircle, Sparkles, XCircle } from 'lucide-react';
 import { UI_COPY, t } from '../data/i18n';
 import { LAB_FLAG_CONFIGS } from '../data/simulationData';
-import { LabId, Language } from '../types/cyber';
+import { Language, RoomId } from '../types/cyber';
 
 interface FlagSubmissionCardProps {
-  labId: Exclude<LabId, 'home' | 'overview'>;
+  labId: RoomId;
   lang: Language;
   isSolved: boolean;
   hintUnlocked: boolean;
   acceptedFlags?: string[];
-  onSubmitFlag: (labId: Exclude<LabId, 'home' | 'overview'>, xpReward: number) => void;
-  onUnlockHint: (labId: Exclude<LabId, 'home' | 'overview'>, hintCost: number) => void;
+  onSubmitFlag: (labId: RoomId, xpReward: number) => void;
+  onUnlockHint: (labId: RoomId, hintCost: number) => void;
 }
 
 export const FlagSubmissionCard: React.FC<FlagSubmissionCardProps> = ({

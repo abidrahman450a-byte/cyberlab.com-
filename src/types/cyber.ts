@@ -3,6 +3,7 @@ export type Language = 'so' | 'en';
 export type LabId =
   | 'home'
   | 'overview'
+  | 'paths'
   | 'network'
   | 'webapp'
   | 'siem'
@@ -10,7 +11,7 @@ export type LabId =
   | 'crypto'
   | 'capstone';
 
-export type RoomId = Exclude<LabId, 'home' | 'overview'>;
+export type RoomId = Exclude<LabId, 'home' | 'overview' | 'paths'>;
 
 export interface BilingualText {
   so: string;
@@ -147,6 +148,29 @@ export interface RoomTask {
   comparisonTable?: RoomComparisonTable;
   questions: RoomTaskQuestion[];
   includesFlagBox?: boolean;
+}
+
+export interface LearningPathStep {
+  stepNumber: number;
+  title: BilingualText;
+  description: BilingualText;
+  estimatedTime: BilingualText;
+  targetRoomId: RoomId;
+  skillsCovered: string[];
+}
+
+export interface LearningPathTrack {
+  id: string;
+  code: string;
+  title: BilingualText;
+  difficulty: BilingualText;
+  estimatedTotalTime: BilingualText;
+  roleOutcome: BilingualText;
+  summary: BilingualText;
+  accentColor: 'cyan' | 'red' | 'green';
+  objectivePrefixes: string[];
+  roomIds: RoomId[];
+  roadmap: LearningPathStep[];
 }
 
 export interface ProgressState {

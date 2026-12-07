@@ -1,4 +1,4 @@
-import { BilingualText, EmailSample, LabFlagConfig, LabId, NetworkHost, SiemLogEvent } from '../types/cyber';
+import { BilingualText, EmailSample, LabFlagConfig, LabId, NetworkHost, RoomId, SiemLogEvent } from '../types/cyber';
 
 export interface LabModuleMeta {
   id: LabId;
@@ -597,7 +597,7 @@ export const CRYPTO_DICTIONARY = [
   'cybersec',
 ];
 
-export const LAB_FLAG_CONFIGS: Record<Exclude<LabId, 'home' | 'overview'>, LabFlagConfig> = {
+export const LAB_FLAG_CONFIGS: Record<RoomId, LabFlagConfig> = {
   network: {
     labId: 'network',
     flag: 'GAASHAAN{l1nux_r3c0n_m4st3r_2026}',

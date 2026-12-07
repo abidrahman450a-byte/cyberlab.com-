@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Pause, Play, Plus, Search, ShieldAlert, Trash2 } from 'lucide-react';
 import { SIEM_ATTACK_WAVES, SIEM_BASE_EVENTS } from '../data/simulationData';
-import { FirewallRule, LabId, Language, SiemLogEvent } from '../types/cyber';
+import { FirewallRule, Language, RoomId, SiemLogEvent } from '../types/cyber';
 import { FlagSubmissionCard } from './FlagSubmissionCard';
 
 interface SiemSocLabProps {
@@ -11,8 +11,8 @@ interface SiemSocLabProps {
   hintUnlocked: boolean;
   compactLayout?: boolean;
   onCompleteObjective: (id: string) => void;
-  onSubmitFlag: (labId: Exclude<LabId, 'home' | 'overview'>, xpReward: number) => void;
-  onUnlockHint: (labId: Exclude<LabId, 'home' | 'overview'>, hintCost: number) => void;
+  onSubmitFlag: (labId: RoomId, xpReward: number) => void;
+  onUnlockHint: (labId: RoomId, hintCost: number) => void;
 }
 
 const OBJECTIVES = [
