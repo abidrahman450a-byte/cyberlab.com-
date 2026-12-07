@@ -1,22 +1,35 @@
 import React, { useState } from 'react';
 import {
+  Award,
+  Bookmark,
   Check,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
+  Clock,
   HelpCircle,
+  Lock,
+  MailWarning,
   Monitor,
+  Radar,
+  Settings2,
+  ShieldAlert,
+  Terminal,
+  ThumbsUp,
+  Users,
   X,
   XCircle,
 } from 'lucide-react';
 import { ROOM_LESSONS } from '../data/roomLessons';
 import { LAB_FLAG_CONFIGS, LAB_MODULES } from '../data/simulationData';
-import { Language, ProgressState, RoomId, RoomTask, RoomTaskQuestion } from '../types/cyber';
+import { LabId, Language, ProgressState, RoomId, RoomTask, RoomTaskQuestion } from '../types/cyber';
 import { LessonVisualDiagram } from './LessonVisualDiagram';
 
 interface RoomLessonWorkspaceProps {
   roomId: RoomId;
   lang: Language;
   progress: ProgressState;
+  onNavigateLab: (lab: LabId) => void;
   onAnswerQuestion: (
     questionId: string,
     taskId: string,
@@ -32,6 +45,7 @@ export const RoomLessonWorkspace: React.FC<RoomLessonWorkspaceProps> = ({
   roomId,
   lang,
   progress,
+  onNavigateLab,
   onAnswerQuestion,
   onCompleteTask,
   onSubmitFlag,
@@ -41,8 +55,10 @@ export const RoomLessonWorkspace: React.FC<RoomLessonWorkspaceProps> = ({
   const moduleMeta = LAB_MODULES.find((m) => m.id === roomId);
   const flagConfig = LAB_FLAG_CONFIGS[roomId];
 
-  // TryHackMe-exact layout: spacious full-width reading workspace by default; Open Lab / View Site opens side-by-side console
   const [isLabOpen, setIsLabOpen] = useState<boolean>(false);
+  const [roomSaved, setRoomSaved] = useState<boolean>(false);
+  const [recommended, setRecommended] = useState<boolean>(false);
+  const [roomOptionsOpen, setRoomOptionsOpen] = useState<boolean>(false);
   const [openTasks, setOpenTasks] = useState<Record<string, boolean>>(() => {
     const init: Record<string, boolean> = {};
     if (tasks[0]) {
@@ -131,17 +147,211 @@ export const RoomLessonWorkspace: React.FC<RoomLessonWorkspaceProps> = ({
 
   const closeLabLabel = lang === 'so' ? 'Xir Lab-ka' : 'Close Lab';
 
+  const renderRoomEmblem = () => {
+    if (roomId === 'network') return <Terminal className="h-8 w-8 text-[#88cc14]" aria-hidden="true" />;
+    if (roomId === 'webapp') return <ShieldAlert className="h-8 w-8 text-[#ff4d79]" aria-hidden="true" />;
+    if (roomId === 'siem') return <Radar className="h-8 w-8 text-[#38bdf8]" aria-hidden="true" />;
+    if (roomId === 'phishing') return <MailWarning className="h-8 w-8 text-amber-400" aria-hidden="true" />;
+    if (roomId === 'crypto') return <Lock className="h-8 w-8 text-[#88cc14]" aria-hidden="true" />;
+    return <Award className="h-8 w-8 text-amber-300" aria-hidden="true" />;
+  };
+
   return (
     <div className="min-h-screen w-full bg-[#f4f5f7]">
-      {/* 1. Full-Width Slim Dark Room Progress Bar (Exact TryHackMe Style) */}
-      <div className="w-full bg-[#161e2e] border-b border-slate-800">
-        <div className="relative h-8 w-full overflow-hidden flex items-center justify-center">
+      {/* 1. Authentic TryHackMe Deep Navy Room Title Hero Banner (Scrolls naturally out of view when reading) */}
+      <section
+        aria-label={moduleMeta?.title[lang]}
+        className="relative w-full overflow-hidden bg-gradient-to-r from-[#0e203d] via-[#13294d] to-[#0c1b35] text-white"
+      >
+        {/* Subtle TryHackMe Network / Globe Circuit Backdrop Art */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1200 260"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]"
+          preserveAspectRatio="xMidYMid slice"
+        >
+          <circle cx="880" cy="130" r="145" fill="none" stroke="#88cc14" strokeWidth="1.5" />
+          <ellipse cx="880" cy="130" rx="80" ry="145" fill="none" stroke="#38bdf8" strokeWidth="1" />
+          <ellipse cx="880" cy="130" rx="145" ry="52" fill="none" stroke="#38bdf8" strokeWidth="1" />
+          <rect x="660" y="75" width="76" height="54" rx="6" fill="none" stroke="#94a3b8" strokeWidth="1.2" />
+          <rect x="1035" y="55" width="88" height="62" rx="6" fill="none" stroke="#94a3b8" strokeWidth="1.2" />
+          <rect x="1010" y="150" width="76" height="54" rx="6" fill="none" stroke="#94a3b8" strokeWidth="1.2" />
+        </svg>
+
+        <div className="relative w-full px-4 lg:px-8 py-7 space-y-5">
+          {/* Breadcrumb Path */}
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-300">
+            <button
+              type="button"
+              onClick={() => onNavigateLab('paths')}
+              className="hover:text-white hover:underline transition-colors"
+            >
+              {lang === 'so' ? 'Jidadka Barashada' : 'Learning Paths'}
+            </button>
+            <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => onNavigateLab('overview')}
+              className="hover:text-white hover:underline transition-colors"
+            >
+              {moduleMeta?.track[lang]}
+            </button>
+            <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+            <span className="text-slate-100 font-semibold">
+              {moduleMeta?.title[lang]}
+            </span>
+          </div>
+
+          {/* Room Icon + Title + Subtitle + Stats */}
+          <div className="flex items-start gap-5">
+            <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-[#2a4570] bg-[#162b4d] shadow-md shrink-0">
+              {renderRoomEmblem()}
+            </div>
+
+            <div className="space-y-1.5 min-w-0">
+              <h1 className="text-3xl font-extrabold tracking-tight text-white leading-tight">
+                {moduleMeta?.title[lang]}
+              </h1>
+              <p className="text-[15px] text-slate-300 leading-relaxed max-w-4xl">
+                {moduleMeta?.summary[lang]}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-5 pt-1 text-xs font-medium text-slate-300">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="flex items-end gap-0.5 h-3" aria-hidden="true">
+                    <span className="w-1 h-1.5 rounded-sm bg-[#88cc14]" />
+                    <span className="w-1 h-2.5 rounded-sm bg-[#88cc14]" />
+                    <span className="w-1 h-3 rounded-sm bg-slate-500" />
+                  </span>
+                  <span>{moduleMeta?.track[lang]}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>{lang === 'so' ? '45 daqiiqo' : '45 min'}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>
+                    {tasks.length} {lang === 'so' ? 'Tasks' : 'Tasks'} · +{flagConfig.xpReward} XP
+                  </span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* TryHackMe Action Buttons Row */}
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => onNavigateLab('paths')}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#324a70] bg-[#152847]/90 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-400 hover:text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              <Award className="h-3.5 w-3.5 text-[#88cc14]" aria-hidden="true" />
+              <span>{lang === 'so' ? 'Shahaado' : 'Badge'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setRoomSaved((s) => !s)}
+              className={`inline-flex items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                roomSaved
+                  ? 'border-[#88cc14] bg-[#88cc14]/15 text-[#88cc14]'
+                  : 'border-[#324a70] bg-[#152847]/90 text-slate-200 hover:border-slate-400 hover:text-white'
+              }`}
+            >
+              <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {roomSaved
+                  ? lang === 'so'
+                    ? 'Kaydsan'
+                    : 'Saved'
+                  : lang === 'so'
+                    ? 'Kaydi Qolka'
+                    : 'Save Room'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setRecommended((r) => !r)}
+              className={`inline-flex items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                recommended
+                  ? 'border-[#88cc14] bg-[#88cc14]/15 text-[#88cc14]'
+                  : 'border-[#324a70] bg-[#152847]/90 text-slate-200 hover:border-slate-400 hover:text-white'
+              }`}
+            >
+              <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="tabular-nums">
+                {recommended ? '9,187' : '9,186'} {lang === 'so' ? 'Ku tali' : 'Recommend'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsLabOpen((o) => !o)}
+              className={`inline-flex items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
+                isLabOpen
+                  ? 'border border-slate-500 bg-[#334155] text-white'
+                  : 'bg-[#88cc14] text-[#0f172a] hover:brightness-95'
+              }`}
+            >
+              <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isLabOpen ? closeLabLabel : openLabLabel}</span>
+            </button>
+
+            {/* Switch Room Dropdown ("Options") */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={roomOptionsOpen}
+                onClick={() => setRoomOptionsOpen((o) => !o)}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#324a70] bg-[#152847]/90 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-400 hover:text-white transition-colors whitespace-nowrap shrink-0"
+              >
+                <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{lang === 'so' ? 'Qolalka Kale' : 'Switch Room'}</span>
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+
+              {roomOptionsOpen && (
+                <div className="absolute left-0 top-full mt-1.5 w-72 rounded-xl border border-[#2a3852] bg-[#161e2e] p-2 shadow-2xl z-50">
+                  {LAB_MODULES.map((mod) => (
+                    <button
+                      key={mod.id}
+                      type="button"
+                      onClick={() => {
+                        setRoomOptionsOpen(false);
+                        onNavigateLab(mod.id);
+                      }}
+                      className={`w-full flex items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                        mod.id === roomId
+                          ? 'bg-[#88cc14]/15 text-[#88cc14]'
+                          : 'text-slate-200 hover:bg-[#1f2b40] hover:text-white'
+                      }`}
+                    >
+                      <span className="truncate">
+                        {mod.index}. {mod.title[lang]}
+                      </span>
+                      {progress.submittedFlags.includes(mod.id) && (
+                        <span className="font-mono text-[#88cc14] ml-2">✓</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Slim Full-Width Room Progress Bar (Sticks cleanly at top when reading down) */}
+      <div className="sticky top-0 z-30 w-full bg-[#161e2e] border-b border-slate-800">
+        <div className="relative h-8 w-full overflow-hidden flex items-center justify-center px-6">
           <div
-            className="absolute inset-y-0 left-0 bg-[#16a34a]/40 transition-all duration-300"
+            className="pointer-events-none absolute inset-y-0 left-0 bg-[#16a34a]/35 transition-all duration-300"
             style={{ width: `${roomProgressPct}%` }}
           />
           <div
-            className="absolute bottom-0 left-0 h-[3px] bg-[#88cc14] transition-all duration-300"
+            className="pointer-events-none absolute bottom-0 left-0 h-[3px] bg-[#88cc14] transition-all duration-300"
             style={{ width: `${roomProgressPct}%` }}
           />
           <span className="relative z-10 text-[13px] font-bold tabular-nums tracking-wide text-white">
@@ -149,60 +359,33 @@ export const RoomLessonWorkspace: React.FC<RoomLessonWorkspaceProps> = ({
               ? `Horumarka Qolka: ${roomProgressPct}%`
               : `Room progress: ${roomProgressPct}%`}
           </span>
+
+          {isLabOpen && (
+            <button
+              type="button"
+              onClick={() => setIsLabOpen(false)}
+              className="absolute right-6 z-10 inline-flex items-center gap-1 rounded bg-[#334155] px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-[#475569]"
+            >
+              <X className="h-3 w-3" aria-hidden="true" />
+              <span>{closeLabLabel}</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* 2. Spacious TryHackMe Room Header Strip */}
-      <div className="w-full bg-[#1c2538] border-b border-slate-800/80">
-        <div className="w-full px-6 lg:px-14 py-6 flex items-center justify-between gap-6">
-          <div className="space-y-1.5 min-w-0">
-            <p className="text-xs font-mono font-semibold text-[#94a3b8]">
-              {moduleMeta?.index}. {moduleMeta?.track[lang]} ·{' '}
-              {tasks.filter((t) => isTaskCompleted(t)).length}/{tasks.length}{' '}
-              {lang === 'so' ? 'Tasks La Dhammeeyay' : 'Tasks Completed'}
-            </p>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-white leading-snug">
-              {moduleMeta?.title[lang]}
-            </h1>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setIsLabOpen((open) => !open)}
-            className={`inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-bold transition-all whitespace-nowrap shrink-0 shadow-sm ${
-              isLabOpen
-                ? 'bg-[#334155] text-white border border-slate-500 hover:bg-[#475569]'
-                : 'bg-[#88cc14] text-[#0f172a] hover:brightness-95'
-            }`}
-          >
-            {isLabOpen ? (
-              <>
-                <X className="h-4 w-4" aria-hidden="true" />
-                <span>{closeLabLabel}</span>
-              </>
-            ) : (
-              <>
-                <Monitor className="h-4 w-4" aria-hidden="true" />
-                <span>{openLabLabel}</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* 3. Main Full-Width Room Content (Spacious Reading Layout by Default, Split View Only When Lab Is Open) */}
-      <div className="w-full px-6 lg:px-14 py-8">
+      {/* 3. Main Full-Width Spacious Lesson Workspace (Edge-to-Edge like TryHackMe) */}
+      <div className="w-full px-3 lg:px-5 py-5">
         <div
           className={
             isLabOpen
-              ? 'grid grid-cols-12 gap-8 items-start w-full'
+              ? 'grid grid-cols-12 gap-5 items-start w-full'
               : 'w-full'
           }
         >
-          {/* LESSON READING AREA: Spacious White Task Accordions (TryHackMe Style) */}
+          {/* LESSON READING AREA: Full-Width White Task Accordions (TryHackMe Style) */}
           <section
             aria-label={lang === 'so' ? 'Qaybta Akhriska Casharka' : 'Lesson Reading Panel'}
-            className={`${isLabOpen ? 'col-span-6' : 'w-full'} space-y-5`}
+            className={`${isLabOpen ? 'col-span-6' : 'w-full'} space-y-4`}
           >
             {tasks.map((task) => {
               const isOpen = Boolean(openTasks[task.id]);
@@ -218,7 +401,7 @@ export const RoomLessonWorkspace: React.FC<RoomLessonWorkspaceProps> = ({
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => toggleTask(task.id)}
-                    className="w-full flex items-center justify-between gap-4 bg-[#1c2538] hover:bg-[#222d44] px-6 lg:px-8 py-4 text-left transition-colors"
+                    className="w-full flex items-center justify-between gap-4 bg-[#1c2538] hover:bg-[#222d44] px-5 lg:px-7 py-4 text-left transition-colors"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <span className="text-[15px] font-bold text-[#e11d48] shrink-0 tabular-nums">
@@ -275,11 +458,11 @@ export const RoomLessonWorkspace: React.FC<RoomLessonWorkspaceProps> = ({
                     <div
                       className={`border-l-4 ${
                         taskDone ? 'border-l-[#16a34a]' : 'border-l-[#dc2626]'
-                      } bg-[#ffffff] text-[#1e293b] px-7 lg:px-12 py-8 space-y-8`}
+                      } bg-[#ffffff] text-[#1e293b] px-6 lg:px-9 py-6 space-y-6`}
                     >
                       {/* Top-Right View Site / Open Lab Button inside Task Body */}
                       <div className="flex items-start justify-between gap-6">
-                        <p className="text-[16px] lg:text-[17px] text-[#1e293b] leading-[1.85] flex-1">
+                        <p className="text-[16px] text-[#1e293b] leading-[1.8] flex-1">
                           {task.summary[lang]}
                         </p>
 
@@ -302,14 +485,11 @@ export const RoomLessonWorkspace: React.FC<RoomLessonWorkspaceProps> = ({
                         theme="light"
                       />
 
-                      {/* Spacious Step-by-Step Sequential Explanations */}
+                      {/* Spacious Direct-on-White Step-by-Step Explanations (Exact TryHackMe Reading Flow) */}
                       <div className="space-y-6">
                         {task.steps.map((step) => (
-                          <div
-                            key={step.stepNumber}
-                            className="w-full rounded-lg border border-[#e2e8f0] bg-[#ffffff] p-6 lg:p-8 space-y-3"
-                          >
-                            <h3 className="text-[17px] lg:text-[18px] font-bold text-[#1e293b]">
+                          <div key={step.stepNumber} className="w-full space-y-2.5">
+                            <h3 className="text-[17px] font-bold text-[#0f172a]">
                               <span className="text-[#0284c7] font-mono mr-2 tabular-nums">
                                 {lang === 'so'
                                   ? `Tallaabada ${step.stepNumber}:`
@@ -317,11 +497,11 @@ export const RoomLessonWorkspace: React.FC<RoomLessonWorkspaceProps> = ({
                               </span>
                               {step.title[lang]}
                             </h3>
-                            <p className="text-[16px] text-[#1e293b] leading-[1.85]">
+                            <p className="text-[16px] text-[#1e293b] leading-[1.8]">
                               {step.body[lang]}
                             </p>
                             {step.codeSnippet && (
-                              <pre className="mt-3 w-full overflow-x-auto rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-5 py-4 font-mono text-sm text-[#0f172a]">
+                              <pre className="mt-2 w-full overflow-x-auto rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-5 py-3.5 font-mono text-sm text-[#0f172a]">
                                 {step.codeSnippet}
                               </pre>
                             )}
@@ -329,16 +509,16 @@ export const RoomLessonWorkspace: React.FC<RoomLessonWorkspaceProps> = ({
                         ))}
                       </div>
 
-                      {/* Spacious TryHackMe-Style Comparison Table */}
+                      {/* Full-Width TryHackMe-Style Comparison Table */}
                       {task.comparisonTable && (
-                        <div className="w-full overflow-x-auto rounded-lg border border-[#e2e8f0] bg-[#ffffff]">
+                        <div className="w-full overflow-x-auto rounded-md border border-[#e2e8f0] bg-[#ffffff]">
                           <table className="w-full text-left border-collapse bg-[#ffffff]">
                             <thead className="bg-[#ffffff] border-b border-[#e2e8f0]">
                               <tr>
-                                <th className="px-7 py-4 text-xs font-bold uppercase tracking-wider text-[#475569] w-[260px] lg:w-[300px] border-r border-[#e2e8f0]">
+                                <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-[#475569] w-[240px] lg:w-[290px] border-r border-[#e2e8f0]">
                                   {task.comparisonTable.headers[0][lang]}
                                 </th>
-                                <th className="px-7 py-4 text-xs font-bold uppercase tracking-wider text-[#475569]">
+                                <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-[#475569]">
                                   {task.comparisonTable.headers[1][lang]}
                                 </th>
                               </tr>
@@ -346,10 +526,10 @@ export const RoomLessonWorkspace: React.FC<RoomLessonWorkspaceProps> = ({
                             <tbody className="divide-y divide-[#e2e8f0] bg-[#ffffff]">
                               {task.comparisonTable.rows.map((row, rIdx) => (
                                 <tr key={rIdx} className="bg-[#ffffff]">
-                                  <td className="px-7 py-5 text-[15.5px] font-bold text-[#1e293b] align-top bg-[#ffffff] border-r border-[#e2e8f0]">
+                                  <td className="px-6 py-4 text-[15.5px] font-bold text-[#1e293b] align-top bg-[#ffffff] border-r border-[#e2e8f0]">
                                     {row.label[lang]}
                                   </td>
-                                  <td className="px-7 py-5 text-[15.5px] text-[#1e293b] leading-[1.75] bg-[#ffffff]">
+                                  <td className="px-6 py-4 text-[15.5px] text-[#1e293b] leading-[1.75] bg-[#ffffff]">
                                     {row.description[lang]}
                                   </td>
                                 </tr>
@@ -499,7 +679,7 @@ export const RoomLessonWorkspace: React.FC<RoomLessonWorkspaceProps> = ({
           {isLabOpen && (
             <aside
               aria-label={lang === 'so' ? 'Konsoolka Tababarka' : 'Interactive Lab Console'}
-              className="col-span-6 sticky top-20 max-h-[calc(100vh-5.5rem)] overflow-y-auto pr-1.5 space-y-6 rounded-xl bg-[#0b101b] p-5 border border-slate-800 shadow-lg"
+              className="col-span-6 sticky top-12 max-h-[calc(100vh-4rem)] overflow-y-auto pr-1.5 space-y-6 rounded-xl bg-[#0b101b] p-5 border border-slate-800 shadow-lg"
             >
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#88cc14]">

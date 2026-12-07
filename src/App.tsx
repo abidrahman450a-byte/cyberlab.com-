@@ -10,9 +10,7 @@ import { OverviewStage } from './components/OverviewStage';
 import { PhishingForensicsLab } from './components/PhishingForensicsLab';
 import { RoomLessonWorkspace } from './components/RoomLessonWorkspace';
 import { SiemSocLab } from './components/SiemSocLab';
-import { UserStatsBar } from './components/UserStatsBar';
 import { WebExploitLab } from './components/WebExploitLab';
-import { LAB_MODULES } from './data/simulationData';
 import { platformService } from './services/platformService';
 import { LabId, Language, ProgressState, RoomId, UserProfile } from './types/cyber';
 
@@ -91,93 +89,17 @@ export function App() {
   };
 
   return (
-    <div className="min-w-[1180px] min-h-screen w-full flex flex-col bg-[#0a0e17] text-slate-100">
+    <div className="min-h-screen w-full flex flex-col bg-[#0a0e17] text-slate-100">
       <CyberSecureNav
         activeLab={activeLab}
         lang={lang}
-        profile={progress.profile}
+        progress={progress}
         onNavigateLab={navigateLab}
         onScrollSection={handleScrollSection}
         onOpenAuthModal={() => setAuthModalOpen(true)}
-      />
-
-      {/* Persistent TryHackMe-Style User Stats Bar (Rank, XP, Solved Labs, Streak + Language Switcher) */}
-      <UserStatsBar
-        lang={lang}
         onChangeLang={handleChangeLang}
-        progress={progress}
         onResetProgress={handleResetProgress}
       />
-
-      {/* Interactive Rooms & Curriculum Switcher Toolbar */}
-      {activeLab !== 'home' && (
-        <div className="border-b border-[#00f0ff]/15 bg-[#070b13]">
-          <div className="flex w-full flex-wrap items-center gap-2 px-6 lg:px-12 py-3.5">
-            <button
-              type="button"
-              onClick={() => navigateLab('paths')}
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                activeLab === 'paths'
-                  ? 'bg-[#00f0ff]/15 text-[#00f0ff] border border-[#00f0ff]/45'
-                  : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
-              }`}
-            >
-              {lang === 'so' ? 'Jidadka Barashada' : 'Learning Paths'}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateLab('overview')}
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                activeLab === 'overview'
-                  ? 'bg-[#00f0ff]/15 text-[#00f0ff] border border-[#00f0ff]/45'
-                  : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
-              }`}
-            >
-              00. {lang === 'so' ? 'Manhajka' : 'Curriculum'}
-            </button>
-            {LAB_MODULES.map((mod) => {
-              const active = activeLab === mod.id;
-              const solved =
-                progress.submittedFlags.includes(mod.id) ||
-                progress.completedLabs.includes(mod.id);
-              return (
-                <button
-                  key={mod.id}
-                  type="button"
-                  onClick={() => navigateLab(mod.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'bg-[#00f0ff]/15 text-[#00f0ff] border border-[#00f0ff]/45'
-                      : solved
-                        ? 'text-[#00ff66] border border-[#00ff66]/25 bg-[#00ff66]/5 hover:bg-[#00ff66]/10'
-                        : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
-                  }`}
-                >
-                  <span>
-                    {mod.index}.{' '}
-                    {mod.id === 'network'
-                      ? lang === 'so'
-                        ? 'Shabakadda'
-                        : 'Network'
-                      : mod.id === 'webapp'
-                        ? 'SQLi & XSS'
-                        : mod.id === 'siem'
-                          ? 'SIEM & Firewall'
-                          : mod.id === 'phishing'
-                            ? 'Phishing'
-                            : mod.id === 'crypto'
-                              ? 'Crypto & TLS'
-                              : 'Capstone'}
-                  </span>
-                  {solved && (
-                    <span className="text-[10px] font-mono text-[#00ff66]">✓</span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       <main className="flex-1">
         {activeLab === 'home' && (
@@ -211,6 +133,7 @@ export function App() {
             roomId="network"
             lang={lang}
             progress={progress}
+            onNavigateLab={navigateLab}
             onAnswerQuestion={handleAnswerQuestion}
             onCompleteTask={handleCompleteTask}
             onSubmitFlag={handleSubmitFlag}
@@ -235,6 +158,7 @@ export function App() {
             roomId="webapp"
             lang={lang}
             progress={progress}
+            onNavigateLab={navigateLab}
             onAnswerQuestion={handleAnswerQuestion}
             onCompleteTask={handleCompleteTask}
             onSubmitFlag={handleSubmitFlag}
@@ -259,6 +183,7 @@ export function App() {
             roomId="siem"
             lang={lang}
             progress={progress}
+            onNavigateLab={navigateLab}
             onAnswerQuestion={handleAnswerQuestion}
             onCompleteTask={handleCompleteTask}
             onSubmitFlag={handleSubmitFlag}
@@ -283,6 +208,7 @@ export function App() {
             roomId="phishing"
             lang={lang}
             progress={progress}
+            onNavigateLab={navigateLab}
             onAnswerQuestion={handleAnswerQuestion}
             onCompleteTask={handleCompleteTask}
             onSubmitFlag={handleSubmitFlag}
@@ -307,6 +233,7 @@ export function App() {
             roomId="crypto"
             lang={lang}
             progress={progress}
+            onNavigateLab={navigateLab}
             onAnswerQuestion={handleAnswerQuestion}
             onCompleteTask={handleCompleteTask}
             onSubmitFlag={handleSubmitFlag}
@@ -331,6 +258,7 @@ export function App() {
             roomId="capstone"
             lang={lang}
             progress={progress}
+            onNavigateLab={navigateLab}
             onAnswerQuestion={handleAnswerQuestion}
             onCompleteTask={handleCompleteTask}
             onSubmitFlag={handleSubmitFlag}
@@ -350,10 +278,10 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#00f0ff]/15 bg-[#070b13] py-6">
-        <div className="flex w-full items-center justify-between gap-4 px-6 lg:px-12 text-sm text-slate-400">
+      <footer className="border-t border-[#243045] bg-[#161e2e] py-5">
+        <div className="flex w-full items-center justify-between gap-4 px-4 lg:px-8 text-sm text-slate-400">
           <span>Gaashaan Cyber Range · Learn • Protect • Defend</span>
-          <span className="font-mono tabular-nums text-[#00f0ff]">
+          <span className="font-mono tabular-nums text-[#88cc14]">
             {progress.submittedFlags.length} / 6 Flags · {progress.score} XP
           </span>
         </div>
@@ -373,4 +301,3 @@ export function App() {
 }
 
 export default App;
-
