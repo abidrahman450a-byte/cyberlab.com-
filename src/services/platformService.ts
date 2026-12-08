@@ -3,7 +3,7 @@ import {
   SOMALI_LEADERBOARD_SEED,
   getUserRank,
 } from '../data/simulationData';
-import { LabId, Language, ProgressState, RoomId, UserProfile } from '../types/cyber';
+import { LabId, Language, ProgressState, RoomId, ThemeMode, UserProfile } from '../types/cyber';
 
 const STORAGE_KEY = 'gaashaan_platform_state_v3';
 const LEGACY_KEYS = [
@@ -27,6 +27,9 @@ export function getTodayIsoDate(): string {
 export function createDefaultState(): ProgressState {
   return {
     lang: 'so',
+    themeMode: 'light',
+    soundEffects: true,
+    savedRooms: [],
     profile: null,
     completedObjectives: [],
     completedLabs: [],
@@ -38,6 +41,30 @@ export function createDefaultState(): ProgressState {
     streakDays: 1,
     lastActiveDate: getTodayIsoDate(),
   };
+}
+
+export function playSuccessChime(enabled: boolean): void {
+  if (!enabled || typeof window === 'undefined') return;
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(660, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.14);
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.22);
+  } catch {
+    // Ignore audio context restrictions
+  }
 }
 
 /**
@@ -72,6 +99,9 @@ export const platformService = {
 
       return {
         lang: parsed.lang === 'en' ? 'en' : 'so',
+        themeMode: parsed.themeMode === 'dark' ? 'dark' : 'light',
+        soundEffects: parsed.soundEffects !== false,
+        savedRooms: Array.isArray(parsed.savedRooms) ? parsed.savedRooms : [],
         profile: parsed.profile ?? null,
         completedObjectives: parsed.completedObjectives ?? [],
         completedLabs: parsed.completedLabs ?? [],
@@ -98,6 +128,28 @@ export const platformService = {
 
   updateLanguage(state: ProgressState, lang: Language): ProgressState {
     const next = { ...state, lang };
+    this.saveState(next);
+    return next;
+  },
+
+  setThemeMode(state: ProgressState, themeMode: ThemeMode): ProgressState {
+    const next = { ...state, themeMode };
+    this.saveState(next);
+    return next;
+  },
+
+  toggleSoundEffects(state: ProgressState): ProgressState {
+    const next = { ...state, soundEffects: !state.soundEffects };
+    this.saveState(next);
+    return next;
+  },
+
+  toggleSavedRoom(state: ProgressState, roomId: RoomId): ProgressState {
+    const exists = state.savedRooms.includes(roomId);
+    const savedRooms = exists
+      ? state.savedRooms.filter((r) => r !== roomId)
+      : [...state.savedRooms, roomId];
+    const next = { ...state, savedRooms };
     this.saveState(next);
     return next;
   },
@@ -216,7 +268,13 @@ export const platformService = {
     const base = createDefaultState();
     const next: ProgressState =
       keepProfileAndLang && current
-        ? { ...base, lang: current.lang, profile: current.profile }
+        ? {
+            ...base,
+            lang: current.lang,
+            themeMode: current.themeMode,
+            soundEffects: current.soundEffects,
+            profile: current.profile,
+          }
         : base;
     this.saveState(next);
     return next;

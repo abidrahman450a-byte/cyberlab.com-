@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AuthProfileModal } from './components/AuthProfileModal';
 import { CapstoneMission } from './components/CapstoneMission';
 import { CryptoLab } from './components/CryptoLab';
@@ -12,7 +12,7 @@ import { RoomLessonWorkspace } from './components/RoomLessonWorkspace';
 import { SiemSocLab } from './components/SiemSocLab';
 import { WebExploitLab } from './components/WebExploitLab';
 import { platformService } from './services/platformService';
-import { LabId, Language, ProgressState, RoomId, UserProfile } from './types/cyber';
+import { LabId, Language, ProgressState, RoomId, ThemeMode, UserProfile } from './types/cyber';
 
 export function App() {
   const [activeLab, setActiveLab] = useState<LabId>('home');
@@ -20,11 +20,47 @@ export function App() {
     platformService.loadState()
   );
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const lang = progress.lang;
+  const isDark = progress.themeMode === 'dark';
+
+  useEffect(() => {
+    const onFsChange = () => {
+      if (!document.fullscreenElement) {
+        setIsFullscreen(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const handleToggleFullscreen = () => {
+    const next = !isFullscreen;
+    setIsFullscreen(next);
+    if (next) {
+      document.documentElement.requestFullscreen?.().catch(() => {
+        // Fallback: layout expands to full distraction-free viewport even inside iframe
+      });
+    } else if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
 
   const handleChangeLang = (nextLang: Language) => {
     setProgress((prev) => platformService.updateLanguage(prev, nextLang));
+  };
+
+  const handleToggleThemeMode = (mode: ThemeMode) => {
+    setProgress((prev) => platformService.setThemeMode(prev, mode));
+  };
+
+  const handleToggleSoundEffects = () => {
+    setProgress((prev) => platformService.toggleSoundEffects(prev));
+  };
+
+  const handleToggleSaveRoom = (roomId: RoomId) => {
+    setProgress((prev) => platformService.toggleSavedRoom(prev, roomId));
   };
 
   const handleSaveProfile = (profile: UserProfile) => {
@@ -89,17 +125,27 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-[#0a0e17] text-slate-100">
-      <CyberSecureNav
-        activeLab={activeLab}
-        lang={lang}
-        progress={progress}
-        onNavigateLab={navigateLab}
-        onScrollSection={handleScrollSection}
-        onOpenAuthModal={() => setAuthModalOpen(true)}
-        onChangeLang={handleChangeLang}
-        onResetProgress={handleResetProgress}
-      />
+    <div
+      className={`min-h-screen w-full flex flex-col transition-colors duration-200 ${
+        isDark ? 'bg-[#111827] text-slate-100' : 'bg-[#f4f5f7] text-[#1e293b]'
+      }`}
+    >
+      {!isFullscreen && (
+        <CyberSecureNav
+          activeLab={activeLab}
+          lang={lang}
+          progress={progress}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={handleToggleFullscreen}
+          onNavigateLab={navigateLab}
+          onScrollSection={handleScrollSection}
+          onOpenAuthModal={() => setAuthModalOpen(true)}
+          onChangeLang={handleChangeLang}
+          onToggleThemeMode={handleToggleThemeMode}
+          onToggleSoundEffects={handleToggleSoundEffects}
+          onResetProgress={handleResetProgress}
+        />
+      )}
 
       <main className="flex-1">
         {activeLab === 'home' && (
@@ -133,6 +179,9 @@ export function App() {
             roomId="network"
             lang={lang}
             progress={progress}
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={handleToggleFullscreen}
+            onToggleSaveRoom={handleToggleSaveRoom}
             onNavigateLab={navigateLab}
             onAnswerQuestion={handleAnswerQuestion}
             onCompleteTask={handleCompleteTask}
@@ -158,6 +207,9 @@ export function App() {
             roomId="webapp"
             lang={lang}
             progress={progress}
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={handleToggleFullscreen}
+            onToggleSaveRoom={handleToggleSaveRoom}
             onNavigateLab={navigateLab}
             onAnswerQuestion={handleAnswerQuestion}
             onCompleteTask={handleCompleteTask}
@@ -183,6 +235,9 @@ export function App() {
             roomId="siem"
             lang={lang}
             progress={progress}
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={handleToggleFullscreen}
+            onToggleSaveRoom={handleToggleSaveRoom}
             onNavigateLab={navigateLab}
             onAnswerQuestion={handleAnswerQuestion}
             onCompleteTask={handleCompleteTask}
@@ -208,6 +263,9 @@ export function App() {
             roomId="phishing"
             lang={lang}
             progress={progress}
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={handleToggleFullscreen}
+            onToggleSaveRoom={handleToggleSaveRoom}
             onNavigateLab={navigateLab}
             onAnswerQuestion={handleAnswerQuestion}
             onCompleteTask={handleCompleteTask}
@@ -233,6 +291,9 @@ export function App() {
             roomId="crypto"
             lang={lang}
             progress={progress}
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={handleToggleFullscreen}
+            onToggleSaveRoom={handleToggleSaveRoom}
             onNavigateLab={navigateLab}
             onAnswerQuestion={handleAnswerQuestion}
             onCompleteTask={handleCompleteTask}
@@ -258,6 +319,9 @@ export function App() {
             roomId="capstone"
             lang={lang}
             progress={progress}
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={handleToggleFullscreen}
+            onToggleSaveRoom={handleToggleSaveRoom}
             onNavigateLab={navigateLab}
             onAnswerQuestion={handleAnswerQuestion}
             onCompleteTask={handleCompleteTask}
@@ -278,14 +342,16 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#243045] bg-[#161e2e] py-5">
-        <div className="flex w-full items-center justify-between gap-4 px-4 lg:px-8 text-sm text-slate-400">
-          <span>Gaashaan Cyber Range · Learn • Protect • Defend</span>
-          <span className="font-mono tabular-nums text-[#88cc14]">
-            {progress.submittedFlags.length} / 6 Flags · {progress.score} XP
-          </span>
-        </div>
-      </footer>
+      {!isFullscreen && (
+        <footer className="border-t border-[#243045] bg-[#161e2e] py-5">
+          <div className="flex w-full items-center justify-between gap-4 px-4 lg:px-8 text-sm text-slate-400">
+            <span>Gaashaan Cyber Range · Learn • Protect • Defend</span>
+            <span className="font-mono tabular-nums text-[#88cc14]">
+              {progress.submittedFlags.length} / 6 Flags · {progress.score} XP
+            </span>
+          </div>
+        </footer>
+      )}
 
       <AuthProfileModal
         key={progress.profile?.username || 'guest'}

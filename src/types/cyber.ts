@@ -173,8 +173,13 @@ export interface LearningPathTrack {
   roadmap: LearningPathStep[];
 }
 
+export type ThemeMode = 'light' | 'dark';
+
 export interface ProgressState {
   lang: Language;
+  themeMode: ThemeMode;
+  soundEffects: boolean;
+  savedRooms: RoomId[];
   profile: UserProfile | null;
   completedObjectives: string[];
   completedLabs: LabId[];

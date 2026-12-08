@@ -1,32 +1,47 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Award,
+  Bell,
+  Bookmark,
   BookOpen,
+  ChevronDown,
   Compass,
+  FileText,
   Flame,
+  Gift,
   LayoutDashboard,
   Lock,
+  LogOut,
   Map,
+  Maximize2,
+  Minimize2,
+  Moon,
   Radar,
   RotateCcw,
   Search,
+  Settings,
   Shield,
   Target,
+  User,
+  Volume2,
   X,
   Zap,
 } from 'lucide-react';
 import { LAB_MODULES, getUserRank } from '../data/simulationData';
-import { LabId, Language, ProgressState } from '../types/cyber';
-import { renderAvatarIcon } from './AuthProfileModal';
+import { LabId, Language, ProgressState, ThemeMode } from '../types/cyber';
 
 interface CyberSecureNavProps {
   activeLab: LabId;
   lang: Language;
   progress: ProgressState;
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
   onNavigateLab: (lab: LabId) => void;
   onScrollSection: (sectionId: string) => void;
   onOpenAuthModal: () => void;
   onChangeLang: (lang: Language) => void;
+  onToggleThemeMode: (mode: ThemeMode) => void;
+  onToggleSoundEffects: () => void;
   onResetProgress: () => void;
 }
 
@@ -36,19 +51,25 @@ export const CyberSecureNav: React.FC<CyberSecureNavProps> = ({
   activeLab,
   lang,
   progress,
+  isFullscreen,
+  onToggleFullscreen,
   onNavigateLab,
   onScrollSection,
   onOpenAuthModal,
   onChangeLang,
+  onToggleThemeMode,
+  onToggleSoundEffects,
   onResetProgress,
 }) => {
   const [openDropdown, setOpenDropdown] = useState<DropdownKey>(null);
+  const [resourcesExpanded, setResourcesExpanded] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const navRef = useRef<HTMLElement>(null);
 
   const profile = progress.profile;
   const rankInfo = getUserRank(progress.score);
+  const isDark = progress.themeMode === 'dark';
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -289,8 +310,22 @@ export const CyberSecureNav: React.FC<CyberSecureNavProps> = ({
             </nav>
           </div>
 
-          {/* Right: Search, XP Score, Streak, Language Toggle & User Avatar */}
-          <div className="flex items-center gap-4 shrink-0">
+          {/* Right: Full Screen, Search, Notifications, XP Score, Streak, Language Toggle & TryHackMe Profile Menu */}
+          <div className="flex items-center gap-3.5 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleFullscreen}
+              title={isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
+              aria-label={isFullscreen ? 'Exit Full Screen' : 'Enter Full Screen'}
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 hover:bg-[#222d42] hover:text-white transition-colors"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="h-4 w-4 text-[#88cc14]" aria-hidden="true" />
+              ) : (
+                <Maximize2 className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -298,6 +333,18 @@ export const CyberSecureNav: React.FC<CyberSecureNavProps> = ({
               className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 hover:bg-[#222d42] hover:text-white transition-colors"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSelectLab('overview')}
+              aria-label="Room progress notifications"
+              className="relative flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 hover:bg-[#222d42] hover:text-white transition-colors"
+            >
+              <Bell className="h-4 w-4" aria-hidden="true" />
+              <span className="absolute top-1.5 right-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#e11d48] text-[9px] font-bold text-white tabular-nums">
+                {Math.max(1, 6 - progress.submittedFlags.length)}
+              </span>
             </button>
 
             <div className="h-6 w-px bg-[#293750]" aria-hidden="true" />
@@ -350,70 +397,216 @@ export const CyberSecureNav: React.FC<CyberSecureNavProps> = ({
               </button>
             </div>
 
-            {/* Profile Avatar / Account Menu */}
+            {/* TryHackMe-Exact Profile Avatar & Dropdown Menu */}
             <div className="relative">
               <button
                 type="button"
+                aria-expanded={openDropdown === 'profile'}
                 onClick={() =>
                   setOpenDropdown((d) => (d === 'profile' ? null : 'profile'))
                 }
-                aria-label="Account and progress menu"
-                className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#88cc14] bg-[#3f6212] text-sm font-extrabold text-white hover:brightness-110 transition-all"
+                aria-label="Account and settings menu"
+                className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#88cc14] bg-[#4d7c0f] text-sm font-extrabold text-white hover:brightness-110 transition-all"
               >
-                {profile ? (
-                  profile.username.slice(0, 1).toUpperCase()
-                ) : (
-                  'G'
-                )}
+                {profile ? profile.username.slice(0, 1).toUpperCase() : 'G'}
               </button>
 
               {openDropdown === 'profile' && (
-                <div className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-[#2a3852] bg-[#161e2e] p-3 shadow-2xl z-50 space-y-2.5">
-                  <div className="border-b border-[#253147] pb-2.5">
+                <div className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-[#2c3a54] bg-[#1b2436] py-2 shadow-2xl z-50 text-slate-200">
+                  {/* Profile Header Summary */}
+                  <div className="px-4 py-2.5 border-b border-[#2a3750]">
                     <p className="text-sm font-bold text-white truncate">
-                      {profile ? profile.username : lang === 'so' ? 'Marti (Guest)' : 'Guest Operator'}
+                      {profile ? profile.username : lang === 'so' ? 'Marti (Operator)' : 'Guest Operator'}
                     </p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-xs font-mono text-[#88cc14]">
-                      <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{rankInfo.current.title[lang]}</span>
+                    <p className="text-xs font-mono text-[#88cc14]">
+                      {rankInfo.current.title[lang]} · {progress.score} XP
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOpenDropdown(null);
-                      onOpenAuthModal();
-                    }}
-                    className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-200 hover:bg-[#1f2b40] hover:text-white transition-colors"
-                  >
-                    {profile ? (
-                      renderAvatarIcon(profile.avatarId, 'h-4 w-4 text-[#88cc14]')
-                    ) : (
-                      <Shield className="h-4 w-4 text-[#88cc14]" aria-hidden="true" />
-                    )}
-                    <span>
-                      {profile
-                        ? lang === 'so'
-                          ? 'Wax ka beddel Profile-ka'
-                          : 'Edit Profile'
-                        : lang === 'so'
-                          ? 'Soo Gal / Diiwaangeli'
-                          : 'Sign In / Create Profile'}
-                    </span>
-                  </button>
+                  {/* View Profile & Manage Account */}
+                  <div className="py-1.5 border-b border-[#2a3750]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenDropdown(null);
+                        onOpenAuthModal();
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-2 text-left text-sm hover:bg-[#24314a] hover:text-white transition-colors"
+                    >
+                      <User className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                      <span>{lang === 'so' ? 'Eeg Profile-ka' : 'View Profile'}</span>
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOpenDropdown(null);
-                      onResetProgress();
-                    }}
-                    className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold text-rose-400 hover:bg-rose-500/10 transition-colors"
-                  >
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                    <span>{lang === 'so' ? 'Dib u bilow XP' : 'Reset Progress'}</span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenDropdown(null);
+                        onOpenAuthModal();
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-2 text-left text-sm hover:bg-[#24314a] hover:text-white transition-colors"
+                    >
+                      <Settings className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                      <span>{lang === 'so' ? 'Maamul Akoonka' : 'Manage Account'}</span>
+                    </button>
+                  </div>
+
+                  {/* Theme & Sound Switches (Strict White Light vs TryHackMe Dark Navy) */}
+                  <div className="py-1.5 border-b border-[#2a3750]">
+                    <button
+                      type="button"
+                      onClick={() => onToggleThemeMode(isDark ? 'light' : 'dark')}
+                      className="w-full flex items-center justify-between px-4 py-2 text-left text-sm hover:bg-[#24314a] hover:text-white transition-colors"
+                    >
+                      <span className="flex items-center gap-3">
+                        <Moon className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                        <span>{lang === 'so' ? 'Habka Madow (Dark Mode)' : 'Dark Mode'}</span>
+                      </span>
+                      <span
+                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                          isDark ? 'bg-[#88cc14]' : 'bg-slate-600'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                            isDark ? 'translate-x-[18px]' : 'translate-x-[3px]'
+                          }`}
+                        />
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={onToggleSoundEffects}
+                      className="w-full flex items-center justify-between px-4 py-2 text-left text-sm hover:bg-[#24314a] hover:text-white transition-colors"
+                    >
+                      <span className="flex items-center gap-3">
+                        <Volume2 className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                        <span>{lang === 'so' ? 'Codka (Sound Effects)' : 'Sound Effects'}</span>
+                      </span>
+                      <span
+                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                          progress.soundEffects ? 'bg-[#88cc14]' : 'bg-slate-600'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                            progress.soundEffects ? 'translate-x-[18px]' : 'translate-x-[3px]'
+                          }`}
+                        />
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Saved, Badges, Rewards */}
+                  <div className="py-1.5 border-b border-[#2a3750]">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectLab('overview')}
+                      className="w-full flex items-center justify-between px-4 py-2 text-left text-sm hover:bg-[#24314a] hover:text-white transition-colors"
+                    >
+                      <span className="flex items-center gap-3">
+                        <Bookmark className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                        <span>{lang === 'so' ? 'Qolalka Kaydsan' : 'Saved'}</span>
+                      </span>
+                      <span className="text-xs font-mono text-[#88cc14] tabular-nums">
+                        {progress.savedRooms.length}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSelectLab('paths')}
+                      className="w-full flex items-center justify-between px-4 py-2 text-left text-sm hover:bg-[#24314a] hover:text-white transition-colors"
+                    >
+                      <span className="flex items-center gap-3">
+                        <Award className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                        <span>{lang === 'so' ? 'Shahaadooyin' : 'Badges'}</span>
+                      </span>
+                      <span className="text-xs font-mono text-slate-400 tabular-nums">
+                        {progress.submittedFlags.length}/6
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSelectLab('overview')}
+                      className="w-full flex items-center justify-between px-4 py-2 text-left text-sm hover:bg-[#24314a] hover:text-white transition-colors"
+                    >
+                      <span className="flex items-center gap-3">
+                        <Gift className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                        <span>{lang === 'so' ? 'Abaalmarino' : 'Rewards'}</span>
+                      </span>
+                      <span className="text-xs font-mono text-[#88cc14] tabular-nums">
+                        {progress.score} XP
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Resources Expandable */}
+                  <div className="py-1.5 border-b border-[#2a3750]">
+                    <button
+                      type="button"
+                      onClick={() => setResourcesExpanded((r) => !r)}
+                      className="w-full flex items-center justify-between px-4 py-2 text-left text-sm hover:bg-[#24314a] hover:text-white transition-colors"
+                    >
+                      <span className="flex items-center gap-3">
+                        <FileText className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                        <span>{lang === 'so' ? 'Ilaha Waxbarashada' : 'Resources'}</span>
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 text-slate-400 transition-transform ${
+                          resourcesExpanded ? 'rotate-180' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    {resourcesExpanded && (
+                      <div className="bg-[#141c2b] py-1">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectLab('paths')}
+                          className="w-full px-11 py-1.5 text-left text-xs text-slate-300 hover:text-[#88cc14]"
+                        >
+                          {lang === 'so' ? 'Jidadka Barashada' : 'Learning Paths'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSectionLink('threat-intel')}
+                          className="w-full px-11 py-1.5 text-left text-xs text-slate-300 hover:text-[#88cc14]"
+                        >
+                          Threat Intel Briefings
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Reset Progress & Log Out */}
+                  <div className="pt-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenDropdown(null);
+                        onResetProgress();
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-2 text-left text-sm text-slate-300 hover:bg-[#24314a] hover:text-white transition-colors"
+                    >
+                      <RotateCcw className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                      <span>{lang === 'so' ? 'Dib u bilow XP' : 'Reset Progress'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenDropdown(null);
+                        onOpenAuthModal();
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-2 text-left text-sm text-rose-400 hover:bg-rose-500/10 transition-colors"
+                    >
+                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      <span>{lang === 'so' ? 'Ka Bax' : 'Log Out'}</span>
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

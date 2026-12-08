@@ -27,6 +27,7 @@ export const OverviewStage: React.FC<OverviewStageProps> = ({
   onSelectLab,
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
+  const isDark = progress.themeMode === 'dark';
 
   const totalObjectives = LAB_MODULES.reduce((sum, m) => sum + m.objectivesCount, 0);
   const completedCount = progress.completedObjectives.length;
@@ -35,19 +36,33 @@ export const OverviewStage: React.FC<OverviewStageProps> = ({
     new Set([...progress.completedLabs, ...progress.submittedFlags]).size
   );
 
+  const cardClass = isDark
+    ? 'border-[#28354d] bg-[#182235] text-slate-100'
+    : 'border-[#e2e8f0] bg-[#ffffff] text-[#0f172a] shadow-sm';
+
   return (
     <div className="w-full px-6 lg:px-12 py-12 space-y-14">
       {/* Hero Split */}
       <section className="grid grid-cols-12 gap-10 items-stretch">
-        <div className="col-span-6 cyber-panel flex flex-col justify-between rounded-2xl p-9">
+        <div
+          className={`col-span-6 rounded-2xl border flex flex-col justify-between p-9 ${cardClass}`}
+        >
           <div className="space-y-5">
-            <p className="text-base font-mono tracking-wide text-[#00f0ff]">
+            <p className="text-sm font-mono font-bold tracking-wide text-[#65a30d]">
               {t(UI_COPY.overview.kicker, lang)}
             </p>
-            <h1 className="text-4xl xl:text-[44px] font-bold tracking-tight text-white leading-tight [text-wrap:balance]">
+            <h1
+              className={`font-display text-4xl xl:text-[44px] font-bold tracking-tight leading-tight [text-wrap:balance] ${
+                isDark ? 'text-white' : 'text-[#0f172a]'
+              }`}
+            >
               {t(UI_COPY.overview.headline, lang)}
             </h1>
-            <p className="text-lg text-slate-300 leading-relaxed max-w-2xl">
+            <p
+              className={`text-lg leading-relaxed max-w-2xl ${
+                isDark ? 'text-slate-300' : 'text-[#475569]'
+              }`}
+            >
               {t(UI_COPY.overview.subhead, lang)}
             </p>
           </div>
@@ -56,7 +71,7 @@ export const OverviewStage: React.FC<OverviewStageProps> = ({
             <button
               type="button"
               onClick={() => onSelectLab('network')}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00f0ff] to-cyan-400 px-6 py-3 text-[15px] font-bold text-[#0a0e17] shadow-[0_0_24px_rgba(0,240,255,0.35)] transition-all hover:brightness-110 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#88cc14] px-6 py-3 text-[15px] font-bold text-[#0f172a] transition-all hover:brightness-95 whitespace-nowrap shrink-0"
             >
               <span>{t(UI_COPY.overview.launchFirst, lang)}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -64,7 +79,11 @@ export const OverviewStage: React.FC<OverviewStageProps> = ({
             <button
               type="button"
               onClick={() => onSelectLab('paths')}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#00f0ff]/40 bg-[#0f1626] px-6 py-3 text-[15px] font-semibold text-[#00f0ff] transition-colors hover:border-[#00f0ff] hover:text-white whitespace-nowrap shrink-0"
+              className={`inline-flex items-center gap-2 rounded-lg border px-6 py-3 text-[15px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                isDark
+                  ? 'border-[#2f3e59] bg-[#161e2e] text-white hover:border-[#88cc14]'
+                  : 'border-[#cbd5e1] bg-[#ffffff] text-[#0f172a] hover:border-[#161e2e]'
+              }`}
             >
               <span>
                 {lang === 'so' ? 'Jidadka Barashada' : 'Learning Paths'}
@@ -73,14 +92,14 @@ export const OverviewStage: React.FC<OverviewStageProps> = ({
             <button
               type="button"
               onClick={() => onSelectLab('capstone')}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#ff2a5f]/45 bg-[#ff2a5f]/10 px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#ff2a5f]/20 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#e11d48]/50 bg-[#e11d48]/10 px-6 py-3 text-[15px] font-semibold text-[#e11d48] transition-colors hover:bg-[#e11d48]/15 whitespace-nowrap shrink-0"
             >
               <span>{t(UI_COPY.overview.jumpCapstone, lang)}</span>
             </button>
           </div>
         </div>
 
-        <div className="col-span-6 relative overflow-hidden rounded-2xl border border-[#00f0ff]/20 bg-[#070b13] min-h-[340px]">
+        <div className="col-span-6 relative overflow-hidden rounded-2xl border border-[#28354d] bg-[#161e2e] min-h-[340px]">
           {!imgFailed ? (
             <img
               src="/src/assets/images/cyber_range_architecture_1795089028755.jpg"
@@ -90,8 +109,8 @@ export const OverviewStage: React.FC<OverviewStageProps> = ({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full min-h-[280px] flex-col items-center justify-center bg-gradient-to-br from-[#0d172e] via-[#0a0e17] to-[#081b15] p-8 text-center">
-              <Shield className="h-12 w-12 text-[#00f0ff] mb-3" aria-hidden="true" />
+            <div className="flex h-full min-h-[280px] flex-col items-center justify-center bg-[#161e2e] p-8 text-center">
+              <Shield className="h-12 w-12 text-[#88cc14] mb-3" aria-hidden="true" />
               <p className="text-base font-medium text-slate-200">
                 Gaashaan Cyber Range Architecture
               </p>
@@ -105,51 +124,75 @@ export const OverviewStage: React.FC<OverviewStageProps> = ({
 
       {/* 4-column Progress Strip */}
       <section className="grid grid-cols-4 gap-6">
-        <div className="cyber-panel rounded-2xl px-6 py-5">
-          <p className="text-xs font-mono uppercase text-slate-400">
+        <div className={`rounded-2xl border px-6 py-5 ${cardClass}`}>
+          <p
+            className={`text-xs font-mono uppercase ${
+              isDark ? 'text-slate-400' : 'text-[#64748b]'
+            }`}
+          >
             {lang === 'so' ? 'Qaybaha Tababarka' : 'Practice Modules'}
           </p>
-          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-white">
+          <p
+            className={`mt-1.5 text-2xl font-bold font-mono tabular-nums ${
+              isDark ? 'text-white' : 'text-[#0f172a]'
+            }`}
+          >
             06
           </p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className={`mt-1 text-xs ${isDark ? 'text-slate-400' : 'text-[#64748b]'}`}>
             {lang === 'so' ? 'Weerar & Difaac' : 'Offensive & Defensive'}
           </p>
         </div>
 
-        <div className="cyber-panel rounded-2xl px-5 py-4">
-          <p className="text-xs font-mono uppercase text-slate-400">
+        <div className={`rounded-2xl border px-5 py-4 ${cardClass}`}>
+          <p
+            className={`text-xs font-mono uppercase ${
+              isDark ? 'text-slate-400' : 'text-[#64748b]'
+            }`}
+          >
             {t(UI_COPY.workspace.objectivesCompleted, lang)}
           </p>
-          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-[#00f0ff]">
+          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-[#0284c7]">
             {completedCount} / {totalObjectives}
           </p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className={`mt-1 text-xs ${isDark ? 'text-slate-400' : 'text-[#64748b]'}`}>
             {lang === 'so' ? 'Toos u keydsan' : 'Saved locally'}
           </p>
         </div>
 
-        <div className="cyber-panel rounded-2xl px-5 py-4">
-          <p className="text-xs font-mono uppercase text-slate-400">
+        <div className={`rounded-2xl border px-5 py-4 ${cardClass}`}>
+          <p
+            className={`text-xs font-mono uppercase ${
+              isDark ? 'text-slate-400' : 'text-[#64748b]'
+            }`}
+          >
             {t(UI_COPY.workspace.labsCleared, lang)}
           </p>
-          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-[#00ff66]">
+          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-[#65a30d]">
             {clearedLabsCount} / 6
           </p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className={`mt-1 text-xs ${isDark ? 'text-slate-400' : 'text-[#64748b]'}`}>
             {lang === 'so' ? 'Calamada la qabtay:' : 'Flags captured:'}{' '}
             {progress.submittedFlags.length}/6
           </p>
         </div>
 
-        <div className="cyber-panel rounded-2xl px-5 py-4">
-          <p className="text-xs font-mono uppercase text-slate-400">
+        <div className={`rounded-2xl border px-5 py-4 ${cardClass}`}>
+          <p
+            className={`text-xs font-mono uppercase ${
+              isDark ? 'text-slate-400' : 'text-[#64748b]'
+            }`}
+          >
             {t(UI_COPY.workspace.xpLabel, lang)}
           </p>
-          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-white">
+          <p
+            className={`mt-1.5 text-2xl font-bold font-mono tabular-nums ${
+              isDark ? 'text-white' : 'text-[#0f172a]'
+            }`}
+          >
             {progress.score} XP
           </p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className={`mt-1 text-xs ${isDark ? 'text-slate-400' : 'text-[#64748b]'}`}>
             {lang === 'so' ? 'Calan kasta +100 XP' : '+100 XP per captured flag'}
           </p>
         </div>
@@ -157,12 +200,20 @@ export const OverviewStage: React.FC<OverviewStageProps> = ({
 
       {/* Curriculum Grid */}
       <section className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#00f0ff]/15 pb-4">
+        <div
+          className={`flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b pb-4 ${
+            isDark ? 'border-[#28354d]' : 'border-[#e2e8f0]'
+          }`}
+        >
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-white">
+            <h2
+              className={`font-display text-2xl font-bold tracking-tight ${
+                isDark ? 'text-white' : 'text-[#0f172a]'
+              }`}
+            >
               {t(UI_COPY.overview.curriculumTitle, lang)}
             </h2>
-            <p className="mt-1 text-base text-slate-300">
+            <p className={`mt-1 text-base ${isDark ? 'text-slate-300' : 'text-[#475569]'}`}>
               {t(UI_COPY.overview.curriculumSub, lang)}
             </p>
           </div>
@@ -187,22 +238,24 @@ export const OverviewStage: React.FC<OverviewStageProps> = ({
             return (
               <div
                 key={mod.id}
-                className={`cyber-panel cyber-panel-hover flex flex-col justify-between rounded-2xl p-7 ${
-                  isCleared ? 'border-[#00ff66]/35' : ''
+                className={`rounded-2xl border flex flex-col justify-between p-7 transition-shadow hover:shadow-md ${cardClass} ${
+                  isCleared ? 'border-[#16a34a]' : ''
                 }`}
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3 text-xs font-mono">
-                    <span className="tabular-nums text-[#00f0ff]">
+                    <span className="tabular-nums font-semibold text-[#65a30d]">
                       {mod.index}. {t(mod.track, lang)} · {doneTasksInLab}/{totalTasksInLab} Tasks
                     </span>
                     <span
                       className={`inline-flex items-center gap-1.5 font-semibold ${
                         isCleared
-                          ? 'text-[#00ff66]'
+                          ? 'text-[#16a34a]'
                           : doneInLab > 0
-                            ? 'text-amber-400'
-                            : 'text-slate-400'
+                            ? 'text-amber-500'
+                            : isDark
+                              ? 'text-slate-400'
+                              : 'text-[#64748b]'
                       }`}
                     >
                       {isCleared && (
@@ -219,20 +272,36 @@ export const OverviewStage: React.FC<OverviewStageProps> = ({
                     </span>
                   </div>
 
-                  <h3 className="text-xl font-semibold text-white leading-snug">
+                  <h3
+                    className={`font-display text-xl font-bold leading-snug ${
+                      isDark ? 'text-white' : 'text-[#0f172a]'
+                    }`}
+                  >
                     {t(mod.title, lang)}
                   </h3>
 
-                  <p className="text-sm text-slate-300 leading-relaxed">
+                  <p
+                    className={`text-sm leading-relaxed ${
+                      isDark ? 'text-slate-300' : 'text-[#475569]'
+                    }`}
+                  >
                     {t(mod.summary, lang)}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between gap-4">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400 truncate">
+                <div
+                  className={`mt-6 pt-4 border-t flex items-center justify-between gap-4 ${
+                    isDark ? 'border-[#2a3750]' : 'border-[#e2e8f0]'
+                  }`}
+                >
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-xs font-mono truncate ${
+                      isDark ? 'text-slate-400' : 'text-[#64748b]'
+                    }`}
+                  >
                     <Flag
                       className={`h-3.5 w-3.5 shrink-0 ${
-                        flagSubmitted ? 'text-[#00ff66]' : 'text-slate-500'
+                        flagSubmitted ? 'text-[#16a34a]' : 'text-slate-400'
                       }`}
                       aria-hidden="true"
                     />
@@ -241,7 +310,7 @@ export const OverviewStage: React.FC<OverviewStageProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectLab(mod.id)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#00f0ff]/35 bg-[#070b13] px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-[#00f0ff] hover:text-[#00f0ff] whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#88cc14] px-4 py-2 text-xs font-bold text-[#0f172a] transition-all hover:brightness-95 whitespace-nowrap shrink-0"
                   >
                     <span>{t(UI_COPY.overview.openModule, lang)}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
